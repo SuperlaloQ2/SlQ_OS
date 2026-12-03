@@ -1,0 +1,11 @@
+#!/bin/sh
+echo "Ajustando permisos y propietario para el usuario lalo..."
+
+# Buscar el UID del usuario lalo o asignarlo por defecto si existe
+if id "lalo" >/dev/null 2>&1; then
+    chown -R lalo:lalo /home/lalo
+    chmod -R 755 /home/lalo
+    echo "¡Propietario ajustado correctamente a lalo:lalo!"
+else
+    echo "Aviso: El usuario lalo aún no ha sido creado en este punto del chroot."
+fi

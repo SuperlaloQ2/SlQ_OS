@@ -1,0 +1,59 @@
+# SlQ-OS sobre Debian 13 (Trixie) - paquetes del sistema
+
+# Arranque live y usuarios
+live-boot
+live-config
+live-config-systemd
+user-setup
+sudo
+passwd
+adduser
+
+# Idioma, teclado y hora
+locales
+console-setup
+keyboard-configuration
+tzdata
+firefox-esr-l10n-es-cl
+
+# Kernel y firmware (wifi y chips comunes)
+linux-image-amd64
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+
+# Escritorio liviano
+xorg
+dbus-x11
+xfce4
+xfce4-terminal
+mousepad
+lightdm
+lightdm-gtk-greeter
+fonts-noto-color-emoji
+
+# Red y navegador
+network-manager
+network-manager-gnome
+firefox-esr
+xdg-utils
+ca-certificates
+curl
+
+# Lalo y herramientas del proyecto
+nodejs
+npm
+git
+
+# Para que Lalo conozca el equipo (CPU, RAM, BIOS, dispositivos)
+pciutils
+usbutils
+dmidecode
+lshw
+
+# Instalador: crea el usuario y la contraseña al instalar
+calamares
+calamares-settings-debian

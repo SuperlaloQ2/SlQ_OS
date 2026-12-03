@@ -207,7 +207,7 @@ function isLocalHost(request) {
 function createWebServer(rootDirectory = process.cwd(), options = {}) {
   const root = path.resolve(rootDirectory);
   const frontwebRoot = path.join(root, 'frontweb');
-  const credentials = options.credentials || getWebCredentials();
+  const credentials = options.authMiddleware ? null : (options.credentials || getWebCredentials());
   fs.mkdirSync(frontwebRoot, { recursive: true });
   for (const directory of assetDirectories) {
     fs.mkdirSync(path.join(root, directory), { recursive: true });
@@ -231,7 +231,7 @@ function createWebServer(rootDirectory = process.cwd(), options = {}) {
     }
     next();
   });
-  app.use(createWebAuthMiddleware(credentials));
+  app.use(options.authMiddleware || createWebAuthMiddleware(credentials));
 
   app.get('/favicon.ico', (_request, response) => {
     response.status(204).end();
@@ -242,6 +242,7 @@ function createWebServer(rootDirectory = process.cwd(), options = {}) {
   app.use(projectManager.router);
   const linkManager = createLinkManager(root, options);
   app.use(linkManager.router);
+  if (typeof options.extend === 'function') options.extend(app, { root });
 
   app.use(async (request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {

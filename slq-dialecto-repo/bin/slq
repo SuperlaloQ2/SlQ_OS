@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+/**
+ * bin/slq — CLI amigable del dialecto .slq.
+ */
+
+const fs = require('fs');
+const path = require('path');
+const { executeSlqFile } = require('../src/index');
+const { buildDictionary, suggestPiece } = require('../src/diccionario');
+
+const repoRoot = path.resolve(__dirname, '..');
+const defaultDirs = [
+  path.join(repoRoot, 'piezas'),
+  path.join(repoRoot, 'examples')
+];
+
+const cmd = process.argv[2];
+
+function printHelp() {
+  const helpPath = path.join(repoRoot, 'HELP.md');
+  if (fs.existsSync(helpPath)) {
+    console.log(fs.readFileSync(helpPath, 'utf8'));
+    return;
+  }
+  console.log('Uso: slq <help|diccionario|buscar "frase"|archivo.slq>');
+}
+
+if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') {
+  printHelp();
+  process.exit(0);
+}
+
+if (cmd === 'diccionario') {
+  const piezas = buildDictionary(defaultDirs);
+  console.log(JSON.stringify({ total: piezas.length, piezas }, null, 2));
+  process.exit(0);
+}
+
+if (cmd === 'buscar') {
+  const query = process.argv.slice(3).join(' ');
+  if (!query) {
+    console.error('Ejemplo: slq buscar "se me apago la red"');
+    process.exit(1);
+  }
+  console.log(JSON.stringify(suggestPiece(query, defaultDirs), null, 2));
+  process.exit(0);
+}
+
+executeSlqFile(path.resolve(process.cwd(), cmd))
+  .then((res) => {
+    console.log(JSON.stringify({ meta: res.meta, ctx: res.ctx }, null, 2));
+  })
+  .catch((err) => {
+    console.error('Error ejecutando .slq:', err.message);
+    process.exit(1);
+  });

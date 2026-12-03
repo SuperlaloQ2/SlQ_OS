@@ -1,0 +1,25 @@
+{
+  "system_info": {
+    "hostname": "SlQ-OS",
+    "owner": "eduardo",
+    "created_at": "2026-10-28T10:00:00Z"
+  },
+  "journal_entries": [
+    {
+      "id": "entry-1793242235646",
+      "timestamp": "2026-10-29T02:50:35.646Z",
+      "category": "cognitive_note",
+      "summary": "Actualización webui/index.html",
+      "details": "Añadiremos un pequeño formulario arriba de la bitácora para que Lalo pueda registrar notas al vuelo.",
+      "severity": "info"
+    },
+    {
+      "id": "entry-001",
+      "timestamp": "2026-10-28T10:30:00Z",
+      "category": "system_boot",
+      "summary": "Primer arranque e inicialización del Kernel Cognitivo",
+      "details": "Lalo escaneó los componentes de hardware, asignó parámetros de memoria y configuró la interfaz local.",
+      "severity": "info"
+    }
+  ]
+}

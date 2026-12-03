@@ -60,7 +60,7 @@ rsync -a --delete "${config_source}/" "${build_dir}/config/"
 mkdir -p "${build_dir}/auto"
 rsync -a --delete "${config_source}/auto/" "${build_dir}/auto/"
 mkdir -p "${staged_source}"
-rsync -a --delete \
+rsync -a --delete --exclude=apikeygemini.txt --exclude=usuario_password_hash.txt \
   "${project_dir}/src" \
   "${project_dir}/packages" \
   "${project_dir}/frontweb" \

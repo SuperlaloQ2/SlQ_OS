@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+getent group ollama >/dev/null || addgroup --system ollama
+getent passwd ollama >/dev/null || adduser --system --ingroup ollama --home /usr/share/ollama --no-create-home --shell /usr/sbin/nologin ollama
+chown -R root:root /usr/local/bin/ollama /usr/local/lib/ollama /etc/systemd/system/ollama.service
+chown -R ollama:ollama /usr/share/ollama
+systemctl enable ollama.service

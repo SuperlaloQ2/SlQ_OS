@@ -6,3 +6,17 @@
 /data/
 src/apikeygemini.txt
 src/web/usuario_password_hash.txt
+*.iso
+*.log
+*.bak
+nohup.out
+wget-log*
+arbol.txt
+/distro/live-build/chroot/
+/distro/live-build/cache/
+/distro/live-build/binary/
+/distro/live-build/.build/
+/distro/live-build/config/includes.chroot/home/
+/distro/trixie/config/includes.chroot/usr/share/ollama/
+/distro/trixie/config/includes.chroot/usr/local/bin/ollama
+/distro/trixie/config/includes.chroot/usr/local/lib/ollama/

@@ -1,0 +1,11 @@
+/.disk
+/.disk/archive_trace
+/.disk/info
+/live
+/live/filesystem.packages
+/live/filesystem.packages-remove
+/live/filesystem.squashfs
+/live/initrd.img-6.1.0-54-amd64
+/live/memtest
+/live/vmlinuz-6.1.0-54-amd64
+/SHA256SUMS

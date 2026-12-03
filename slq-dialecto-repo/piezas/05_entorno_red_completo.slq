@@ -1,0 +1,24 @@
+recuerdo "entorno_red_completo"
+descripcion "Muestra interfaces ifconfig, estado wireless iwconfig, gateway, DNS e IP publica"
+etiquetas [red, entorno, ifconfig, iwconfig, ip, gateway, dns, wifi]
+
+@sh -> red_info {
+  echo "=== INTERFACES (ifconfig) ==="
+  ifconfig -s 2>/dev/null || ip -brief address
+  echo "=== WIRELESS (iwconfig) ==="
+  iwconfig 2>/dev/null | grep -E "IEEE|ESSID|Signal|Bit Rate" || echo "Sin interfaz wireless activa"
+  echo "=== PUERTA DE ENLACE Y DNS ==="
+  ip route | grep default || echo "Sin ruta por defecto"
+  grep "^nameserver" /etc/resolv.conf 2>/dev/null || true
+  echo "=== IP PUBLICA ==="
+  curl -s --max-time 3 https://api.ipify.org || echo "No disponible sin salida a internet"
+}
+
+@v8 -> entorno_estructurado {
+  return {
+    reporte: ctx.red_info,
+    consultadoEn: new Date().toISOString()
+  };
+}
+
+recordar "ultimo_entorno_red" <- ctx.entorno_estructurado

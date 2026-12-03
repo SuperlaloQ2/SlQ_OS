@@ -1,0 +1,64 @@
+recuerdo "encender_wifi"
+descripcion "Enciende el Wi-Fi, diagnostica por que no habia internet y verifica la recuperacion"
+etiquetas [wifi, red, internet, apago, sin_red, encender, diagnostico, reparar]
+
+@sh -> diagnostico_raw {
+  CAUSA=""
+  IFACE=$(iwconfig 2>/dev/null | awk '/^[a-zA-Z0-9]+/ {print $1; exit}')
+
+  if [ -z "$IFACE" ]; then
+    echo "ESTADO=FALLO|CAUSA=No se detecto tarjeta Wi-Fi fisica o driver cargado"
+    exit 0
+  fi
+
+  RF_BLOCK=$(rfkill list wifi 2>/dev/null | grep -i "Soft blocked: yes" || true)
+  if [ -n "$RF_BLOCK" ]; then
+    CAUSA="El radio Wi-Fi estaba apagado por software (rfkill/modo avion)."
+    rfkill unblock wifi 2>/dev/null || true
+    command -v nmcli >/dev/null 2>&1 && nmcli radio wifi on >/dev/null 2>&1 || true
+    ifconfig "$IFACE" up 2>/dev/null || true
+    sleep 2
+  fi
+
+  IP_LOCAL=$(ifconfig "$IFACE" 2>/dev/null | awk '/inet / {print $2; exit}')
+  if [ -z "$IP_LOCAL" ]; then
+    [ -z "$CAUSA" ] && CAUSA="La interfaz $IFACE estaba encendida pero sin direccion IP asignada por DHCP."
+    command -v nmcli >/dev/null 2>&1 && nmcli device connect "$IFACE" >/dev/null 2>&1 || true
+    sleep 2
+    IP_LOCAL=$(ifconfig "$IFACE" 2>/dev/null | awk '/inet / {print $2; exit}')
+  fi
+
+  GW=$(ip route 2>/dev/null | awk '/default/ {print $3; exit}')
+  PING_IP="NO"
+  PING_DNS="NO"
+  ping -c 1 -W 2 1.1.1.1 >/dev/null 2>&1 && PING_IP="OK"
+  ping -c 1 -W 2 deb.debian.org >/dev/null 2>&1 && PING_DNS="OK"
+
+  if [ "$PING_IP" = "OK" ] && [ "$PING_DNS" = "OK" ]; then
+    [ -z "$CAUSA" ] && CAUSA="Microcorte temporal o perdida de asociacion con el punto de acceso."
+    echo "ESTADO=RECUPERADO|IFACE=$IFACE|IP=$IP_LOCAL|GW=${GW:-N/A}|CAUSA=$CAUSA"
+  elif [ "$PING_IP" = "OK" ] && [ "$PING_DNS" = "NO" ]; then
+    echo "ESTADO=PARCIAL|IFACE=$IFACE|IP=$IP_LOCAL|GW=${GW:-N/A}|CAUSA=Hay salida a internet por IP pero falla la resolucion DNS (/etc/resolv.conf)."
+  else
+    echo "ESTADO=SIN_INTERNET|IFACE=$IFACE|IP=${IP_LOCAL:-SIN_IP}|GW=${GW:-SIN_GW}|CAUSA=${CAUSA:-El router o proveedor no responde al trafico saliente.}"
+  fi
+}
+
+@v8 -> informe_final {
+  const pares = Object.fromEntries(
+    ctx.diagnostico_raw.split('|').map((seg) => {
+      const idx = seg.indexOf('=');
+      return idx > -1 ? [seg.slice(0, idx), seg.slice(idx + 1)] : [seg, ''];
+    })
+  );
+  const recuperado = pares.ESTADO === 'RECUPERADO';
+  return {
+    recuperado,
+    detalle: pares,
+    mensajeLalo: recuperado
+      ? `Ya se recupero el sistema en ${pares.IFACE} (IP ${pares.IP}). Motivo detectado: ${pares.CAUSA}`
+      : `Aun sin acceso completo (${pares.ESTADO}). Diagnostico: ${pares.CAUSA}`
+  };
+}
+
+recordar "ultimo_diagnostico_wifi" <- ctx.informe_final

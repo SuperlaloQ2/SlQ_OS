@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aplicaciones instaladas en SlQ-OS">
+  <title>Aplicaciones | SlQ-OS Frontweb</title>
+  <link rel="stylesheet" href="/frontweb/styles.css">
+  <script src="/frontweb/aplicaciones.js" defer></script>
+  <script src="/frontweb/nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Volver al inicio de SlQ-OS">
+      <span class="brand-mark">S</span>
+      <span>SlQ-OS <small>FRONTWEB</small></span>
+    </a>
+    <nav class="header-nav" aria-label="Navegación principal"></nav>
+  </header>
+  <main class="container category-page">
+    <section class="page-heading">
+      <p class="eyebrow">SISTEMA</p>
+      <h1>Aplicaciones</h1>
+      <p class="hero-copy">Elige una aplicación instalada para abrirla.</p>
+      <label class="search">
+        <span aria-hidden="true">⌕</span>
+        <span class="visually-hidden">Buscar aplicaciones</span>
+        <input id="buscar" type="search" placeholder="Buscar aplicaciones..." autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <p id="estado" class="status-message" role="status">Cargando aplicaciones…</p>
+    </section>
+    <nav id="categorias" class="manager-buttons" aria-label="Categorías"></nav>
+    <section id="rejilla" class="category-grid" aria-label="Aplicaciones disponibles"></section>
+    <p id="vacio" class="empty-state" hidden>No hay aplicaciones que coincidan con la búsqueda.</p>
+  </main>
+  <footer class="site-footer"><span>SlQ-OS Frontweb</span><span>Aplicaciones del sistema</span></footer>
+</body>
+</html>

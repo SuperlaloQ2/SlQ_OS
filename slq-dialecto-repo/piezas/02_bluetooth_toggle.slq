@@ -1,0 +1,33 @@
+recuerdo "control_bluetooth"
+descripcion "Activa, desactiva o consulta el estado del Bluetooth del sistema"
+etiquetas [bluetooth, dispositivos, hardware, activar, desactivar, radio]
+
+@sh -> bt_accion {
+  ACCION="${SLQ_BT_ACCION:-toggle}"
+  if ! command -v bluetoothctl >/dev/null 2>&1 && ! command -v rfkill >/dev/null 2>&1; then
+    echo "SIN_HERRAMIENTAS_BT"
+    exit 0
+  fi
+
+  ESTADO=$(rfkill list bluetooth 2>/dev/null | grep -i "Soft blocked:" | head -n1 | awk '{print $3}')
+  if [ "$ACCION" = "on" ] || { [ "$ACCION" = "toggle" ] && [ "$ESTADO" = "yes" ]; }; then
+    rfkill unblock bluetooth 2>/dev/null || true
+    bluetoothctl power on 2>/dev/null || true
+    echo "BLUETOOTH_ACTIVADO"
+  elif [ "$ACCION" = "off" ] || { [ "$ACCION" = "toggle" ] && [ "$ESTADO" = "no" ]; }; then
+    bluetoothctl power off 2>/dev/null || true
+    rfkill block bluetooth 2>/dev/null || true
+    echo "BLUETOOTH_DESACTIVADO"
+  else
+    echo "ESTADO_ACTUAL: soft_blocked=${ESTADO:-desconocido}"
+  fi
+}
+
+@v8 -> resultado_bt {
+  return {
+    accionEjecutada: process.env.SLQ_BT_ACCION || 'toggle',
+    estado: ctx.bt_accion
+  };
+}
+
+recordar "ultimo_estado_bluetooth" <- ctx.resultado_bt

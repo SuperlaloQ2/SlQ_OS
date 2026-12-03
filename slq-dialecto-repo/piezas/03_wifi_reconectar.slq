@@ -1,0 +1,26 @@
+recuerdo "reconectar_wifi"
+descripcion "Desconecta y vuelve a conectar la interfaz Wi-Fi activa"
+etiquetas [wifi, red, reconectar, desconectar, wireless, wlan]
+
+@sh -> wifi_step {
+  IFACE=$(iwconfig 2>/dev/null | awk '/^[a-zA-Z0-9]+/ {print $1; exit}')
+  if [ -z "$IFACE" ]; then
+    echo "NO_HAY_INTERFAZ_WIFI"
+    exit 0
+  fi
+
+  if command -v nmcli >/dev/null 2>&1; then
+    nmcli device disconnect "$IFACE" >/dev/null 2>&1 || true
+    sleep 1
+    nmcli radio wifi on >/dev/null 2>&1 || true
+    nmcli device connect "$IFACE" >/dev/null 2>&1 || true
+    echo "RECONECTADO_NMCLI:$IFACE"
+  else
+    ifconfig "$IFACE" down 2>/dev/null || true
+    sleep 1
+    ifconfig "$IFACE" up 2>/dev/null || true
+    echo "REINICIADO_IFCONFIG:$IFACE"
+  fi
+}
+
+recordar "ultima_reconexion_wifi" <- ctx.wifi_step

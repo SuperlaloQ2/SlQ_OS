@@ -1,0 +1,5 @@
+#!/bin/sh
+# Crear usuario 'lalo' con contraseña '12345'
+useradd -m -s /bin/bash lalo
+echo "lalo:12345" | chpasswd
+usermod -aG sudo,adm,cdrom,audio,plugdev lalo

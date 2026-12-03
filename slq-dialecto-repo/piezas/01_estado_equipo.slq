@@ -1,0 +1,18 @@
+recuerdo "estado_equipo_basico"
+descripcion "Muestra carga de CPU, memoria libre y tiempo encendido del equipo"
+etiquetas [sistema, cpu, memoria, estado, equipo]
+
+@sh -> datos_hw {
+  echo "UPTIME: $(uptime -p)"
+  echo "MEMORIA: $(free -h | awk '/^Mem:/ {print $3 " usados de " $2}')"
+  echo "DISCO: $(df -h / | awk 'NR==2 {print $3 " usados de " $2 " (" $5 ")"}')"
+}
+
+@v8 -> resumen {
+  return {
+    equipo: ctx.datos_hw.split('\n'),
+    timestamp: new Date().toISOString()
+  };
+}
+
+recordar "ultimo_estado_equipo" <- ctx.resumen

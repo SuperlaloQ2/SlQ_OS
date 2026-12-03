@@ -1,0 +1,3 @@
+linux-image-amd64 live-boot live-config
+syslinux syslinux-common isolinux
+syslinux-utils isolinux syslinux

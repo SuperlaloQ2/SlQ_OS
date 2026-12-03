@@ -117,6 +117,6 @@ app.get("/terminal", (req, res) => {
     </script></body></html>`);
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "127.0.0.1", () => {
     console.log('🚀 SlQ-OS Apps Server corriendo en http://localhost:' + PORT);
 });

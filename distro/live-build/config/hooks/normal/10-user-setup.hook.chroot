@@ -1,0 +1,4 @@
+#!/bin/sh
+useradd -m -s /bin/bash -u 1000 lalo || true
+echo "lalo:12345" | chpasswd
+usermod -aG sudo,adm,cdrom,floppy,audio,dip,video,plugdev,netdev lalo

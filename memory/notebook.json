@@ -1,0 +1,22 @@
+{
+  "scripts": [
+    {
+      "id": "script-001",
+      "name": "Limpieza de Caché y Memoria RAM",
+      "description": "Libera memoria RAM acumulada en procesos pasivos sin reiniciar el sistema.",
+      "command": "sudo sync && sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'",
+      "requires_sudo": true,
+      "tags": ["mantenimiento", "ram", "rendimiento"],
+      "created_by": "Lalo"
+    },
+    {
+      "id": "script-002",
+      "name": "Diagnóstico de Hardware y Temperatura (.slq)",
+      "description": "Ejecuta un escaneo soberano de temperaturas del procesador, uso de memoria RAM y carga general del sistema.",
+      "command": "echo '=== [LALO KERNEL MONITOR] ===' && sensors 2>/dev/null || echo 'Aviso: Paquete lm-sensors no instalado, mostrando uptime y memoria:' && uptime && free -h",
+      "requires_sudo": false,
+      "tags": ["diagnostico", "hardware", "slq-script"],
+      "created_by": "Lalo"
+    }
+  ]
+}

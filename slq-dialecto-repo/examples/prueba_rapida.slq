@@ -1,0 +1,33 @@
+recuerdo "saludo_lalo_v8_py"
+descripcion "Prueba sh, v8, python y memoria persistente de Lalo"
+etiquetas [prueba, memoria, v8, python]
+
+evocar "ultimo_saludo" -> saludo_previo
+
+@sh -> kernel_info {
+  uname -sr
+}
+
+@v8 -> estado_v8 {
+  const rssMb = Number((process.memoryUsage().rss / 1024 / 1024).toFixed(1));
+  return {
+    node: process.version,
+    rssMb,
+    tuvoRecuerdoPrevio: Boolean(ctx.saludo_previo)
+  };
+}
+
+@py -> resumen_py {
+  import json
+  v8_data = json.loads(r'''{{ctx.estado_v8}}''')
+  print(json.dumps({
+    "kernel": r"""{{ctx.kernel_info}}""",
+    "v8": v8_data
+  }))
+}
+
+@v8 -> recuerdo_actual {
+  return `Lalo corrió en ${ctx.kernel_info} con Node ${ctx.estado_v8.node} (${ctx.estado_v8.rssMb} MB)`;
+}
+
+recordar "ultimo_saludo" <- ctx.recuerdo_actual

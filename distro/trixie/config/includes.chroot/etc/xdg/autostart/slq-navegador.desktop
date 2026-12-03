@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=SlQ-OS
+Exec=sh -c 'until curl -sf http://127.0.0.1:3000/ >/dev/null; do sleep 1; done; exec firefox-esr http://127.0.0.1:3000/'

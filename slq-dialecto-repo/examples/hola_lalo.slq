@@ -1,0 +1,9 @@
+recuerdo "hola_lalo"
+descripcion "Saludo inicial del entorno .slq en Linux y Node.js"
+etiquetas [inicio, saludo, entorno, v8]
+
+@sh -> info_so {
+  echo "Entorno .slq activo en $(uname -s) con Node $(node -v)"
+}
+
+recordar "ultimo_inicio_slq" <- ctx.info_so

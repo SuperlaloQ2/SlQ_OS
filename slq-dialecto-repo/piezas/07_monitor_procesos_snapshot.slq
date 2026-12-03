@@ -1,0 +1,16 @@
+recuerdo "monitor_procesos"
+descripcion "Captura los procesos con mayor consumo de CPU y RAM (vista rapida tipo htop/btop)"
+etiquetas [procesos, htop, btop, rendimiento, cpu, ram, monitor]
+
+@sh -> top_procesos {
+  ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 10
+}
+
+@py -> resumen_procesos {
+  lines = r"""{{ctx.top_procesos}}""".strip().splitlines()
+  print(f"Procesos capturados: {max(0, len(lines)-1)}")
+  for l in lines[:6]:
+      print(l)
+}
+
+recordar "ultimo_monitor_procesos" <- ctx.resumen_procesos

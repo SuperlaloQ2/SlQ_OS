@@ -1,0 +1,40 @@
+recuerdo "noip_publicar_web_slq"
+descripcion "Sincroniza IP publica y local con No-IP (ej. slq.sytes.net) para mostrar la web de SlQ OS"
+etiquetas [noip, dns, dominio, sytes, publicar, web, ip_publica, puerto80]
+
+usar "08_localhost_puerto80_check.slq" como web_local
+usar "09_router_upnp_puerto80.slq" como router_nat
+
+@sh -> red_y_noip {
+  HOST_NOIP="${SLQ_NOIP_HOST:-slq.sytes.net}"
+  IP_LOCAL=$(hostname -I | awk '{print $1}')
+  IP_PUBLICA=$(curl -s --max-time 4 https://api.ipify.org || echo "SIN_IP_PUBLICA")
+  DNS_ACTUAL=$(getent hosts "$HOST_NOIP" 2>/dev/null | awk '{print $1; exit}')
+
+  NOIP_SERVICIO="no-instalado"
+  if command -v noip2 >/dev/null 2>&1; then
+    pgrep -x noip2 >/dev/null 2>&1 && NOIP_SERVICIO="activo" || NOIP_SERVICIO="detenido"
+  elif command -v noip-duc >/dev/null 2>&1; then
+    pgrep -f noip-duc >/dev/null 2>&1 && NOIP_SERVICIO="activo" || NOIP_SERVICIO="detenido"
+  fi
+
+  echo "HOST=$HOST_NOIP|IP_LOCAL=$IP_LOCAL|IP_PUBLICA=$IP_PUBLICA|DNS_RESUELVE=${DNS_ACTUAL:-NO_RESUELVE}|CLIENTE_NOIP=$NOIP_SERVICIO"
+}
+
+@v8 -> estado_publicacion {
+  const info = Object.fromEntries(
+    ctx.red_y_noip.split('|').map((seg) => {
+      const idx = seg.indexOf('=');
+      return [seg.slice(0, idx), seg.slice(idx + 1)];
+    })
+  );
+  const dnsCoincide = info.IP_PUBLICA !== 'SIN_IP_PUBLICA' && info.IP_PUBLICA === info.DNS_RESUELVE;
+  return {
+    ...info,
+    dnsSincronizado: dnsCoincide,
+    puerto80Listo: Boolean(ctx.web_local && ctx.web_local.sugerencia_puerto80 && ctx.web_local.sugerencia_puerto80.puerto80Activo),
+    routerInfo: ctx.router_nat ? ctx.router_nat.upnp_resultado : ''
+  };
+}
+
+recordar "estado_noip_slq" <- ctx.estado_publicacion

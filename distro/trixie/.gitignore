@@ -1,0 +1,7 @@
+chroot/
+cache/
+binary/
+.build/
+*.iso
+*.log
+config/includes.chroot/opt/slq-os/

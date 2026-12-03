@@ -1,0 +1,25 @@
+recuerdo "auditoria_entorno_slq"
+descripcion "Ejemplo políglota con sh, v8, py, cpp, java y ollama"
+etiquetas [auditoria, polimorfismo, memoria]
+
+@sh -> ping_raw {
+  ping -c 1 -W 2 1.1.1.1 >/dev/null 2>&1 && echo "ONLINE" || echo "OFFLINE"
+}
+
+@v8 -> estado_v8 {
+  return { red: ctx.ping_raw.trim(), pid: process.pid };
+}
+
+@cpp -> factor_cpp {
+  #include <iostream>
+  int main() {
+    std::cout << 42;
+    return 0;
+  }
+}
+
+@llm -> nota_lalo {
+  Resume en una frase para la memoria de Lalo: red={{ctx.estado_v8.red}}, factor={{ctx.factor_cpp}}
+}
+
+recordar "ultima_auditoria" <- ctx.nota_lalo

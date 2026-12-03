@@ -1,0 +1,16 @@
+{
+  "python.analysis.exclude": [
+    "**/distro/live-build/chroot/**",
+    "**/distro/live-build/.build/**",
+    "**/distro/archiso/**",
+    "**/node_modules/**"
+  ],
+  "files.watcherExclude": {
+    "**/distro/live-build/**": true,
+    "**/node_modules/**": true
+  },
+  "files.exclude": {
+    "**/distro/live-build/chroot": true,
+    "**/distro/live-build/.build": true
+  }
+}

@@ -1,0 +1,10 @@
+recuerdo "escanear_red_local"
+descripcion "Detecta dispositivos vecinos conectados en la red local (LAN)"
+etiquetas [red, lan, dispositivos, vecinos, arp, escaneo]
+
+@sh -> vecinos_lan {
+  echo "=== TABLA ARP / VECINOS ==="
+  ip neigh show 2>/dev/null || arp -n 2>/dev/null || echo "Sin registros ARP"
+}
+
+recordar "ultimos_vecinos_lan" <- ctx.vecinos_lan

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+# Crear usuario lalo si no existe
+if ! id "lalo" >/dev/null 2>&1; then
+    useradd -m -s /bin/bash -u 1000 lalo
+    echo "lalo:12345" | chpasswd
+    usermod -aG sudo,adm,cdrom,floppy,audio,dip,video,plugdev,netdev lalo
+    echo "lalo ALL=(ALL:ALL) ALL" >> /etc/sudoers.d/lalo
+    chmod 0440 /etc/sudoers.d/lalo
+fi

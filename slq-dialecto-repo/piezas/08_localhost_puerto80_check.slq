@@ -1,0 +1,23 @@
+recuerdo "localhost_puerto80"
+descripcion "Verifica el servidor web local en puerto 80/8080 para exponer la web de SlQ OS"
+etiquetas [web, localhost, puerto80, servidor, http, distro]
+
+@sh -> estado_web {
+  echo "=== PUERTOS WEB ESCUCHANDO ==="
+  ss -tlnp 2>/dev/null | grep -E ":80\b|:8080\b|:3000\b" || echo "Ningun servicio escuchando en 80, 8080 o 3000"
+  echo "=== PRUEBA HTTP LOCALHOST:80 ==="
+  curl -sI --max-time 2 http://127.0.0.1:80 | head -n 3 || echo "Puerto 80 aun no responde"
+}
+
+@v8 -> sugerencia_puerto80 {
+  const activo80 = ctx.estado_web.includes('HTTP/');
+  return {
+    puerto80Activo: activo80,
+    detalle: ctx.estado_web,
+    accionSugerida: activo80
+      ? 'El puerto 80 ya responde en localhost.'
+      : 'Si tu web corre en 3000 u 8080, redirige con iptables/nginx o inicia server.js en puerto 80.'
+  };
+}
+
+recordar "estado_localhost_80" <- ctx.sugerencia_puerto80

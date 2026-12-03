@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+cd /opt/slq-os
+npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+systemctl enable lalo.service

@@ -1,0 +1,15 @@
+[Unit]
+Description=Lalo Cognitive Kernel & WebUI for SlQ-OS
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/SlQ_OS
+ExecStart=/usr/bin/node /opt/SlQ_OS/src/server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

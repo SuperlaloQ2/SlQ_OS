@@ -1,0 +1,17 @@
+[Unit]
+Description=Lalo - servidor y WebUI de SlQ-OS
+After=network.target live-config.service
+Wants=live-config.service
+
+[Service]
+Type=simple
+User=lalo
+WorkingDirectory=/opt/slq-os
+ExecStart=/usr/bin/node /opt/slq-os/src/index.js
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

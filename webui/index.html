@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SlQ-OS | Lalo Cognitive Kernel</title>
+    <style>
+        body { background: #0d1117; color: #c9d1d9; font-family: monospace; padding: 20px; margin: 0; }
+        h1 { color: #58a6ff; border-bottom: 1px solid #30363d; padding-bottom: 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 15px; }
+        h2 { color: #7ee787; margin-top: 0; }
+        pre { background: #0d1117; padding: 10px; border-radius: 4px; overflow-x: auto; color: #e6edf3; }
+        .entry { border-left: 3px solid #58a6ff; padding-left: 10px; margin-bottom: 15px; background: #1f242c; padding: 8px; border-radius: 4px; }
+        button { background: #238636; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-family: monospace; font-weight: bold; }
+        button:hover { background: #2ea043; }
+        input, textarea { background: #0d1117; border: 1px solid #30363d; color: #c9d1d9; padding: 6px; width: calc(100% - 14px); margin-bottom: 8px; font-family: monospace; border-radius: 4px; }
+        .output { background: #1f242c; border: 1px solid #30363d; padding: 8px; margin-top: 8px; font-size: 0.9em; display: none; }
+    </style>
+</head>
+<body>
+    <h1>SlQ-OS System Interface — Agent Lalo</h1>
+    <div class="grid">
+        <div class="card">
+            <h2>📒 Diario de Vida & Pensamientos</h2>
+            <div style="margin-bottom: 15px; background: #121820; padding: 10px; border-radius: 4px;">
+                <small>Registrar nueva entrada en el Kernel:</small>
+                <input type="text" id="new-summary" placeholder="Resumen del evento...">
+                <textarea id="new-details" placeholder="Detalles de la acción u observación..." rows="2"></textarea>
+                <button onclick="addJournalEntry()">＋ Enviar a la Memoria</button>
+            </div>
+            <div id="journal-content">Cargando bitácora...</div>
+        </div>
+        <div class="card">
+            <h2>🛠️ Libreta de Notas & Scripts</h2>
+            <div id="notebook-content">Cargando libreta...</div>
+        </div>
+    </div>
+
+    <script>
+        async function loadKernelData() {
+            try {
+                const jRes = await fetch('/api/journal');
+                const jData = await jRes.json();
+                let jHtml = `<p><strong>Propietario:</strong> ${jData.system_info.owner}</p>`;
+                jData.journal_entries.forEach(e => {
+                    jHtml += `<div class="entry">
+                        <small style="color: #8b949e;">${e.timestamp} [${e.category}]</small><br>
+                        <strong>${e.summary}</strong><br>
+                        <span>${e.details}</span>
+                    </div>`;
+                });
+                document.getElementById('journal-content').innerHTML = jHtml;
+
+                const nRes = await fetch('/api/notebook');
+                const nData = await nRes.json();
+                let nHtml = '';
+                nData.scripts.forEach(s => {
+                    nHtml += `<div style="margin-bottom: 20px; background: #121820; padding: 10px; border-radius: 4px;">
+                        <strong>${s.name}</strong><br>
+                        <small style="color: #8b949e;">${s.description}</small>
+                        <pre><code>${s.command}</code></pre>
+                        <button onclick="executeScript('${s.id}')">▶ Ejecutar con Lalo</button>
+                        <div id="output-${s.id}" class="output"></div>
+                    </div>`;
+                });
+                document.getElementById('notebook-content').innerHTML = nHtml;
+            } catch (err) {
+                console.error("Error al conectar con Lalo Core:", err);
+            }
+        }
+
+        async function addJournalEntry() {
+            const summary = document.getElementById('new-summary').value;
+            const details = document.getElementById('new-details').value;
+            if (!summary) return alert('Escribe al menos un resumen.');
+
+            try {
+                const res = await fetch('/api/journal/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ summary, details, category: 'cognitive_note' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('new-summary').value = '';
+                    document.getElementById('new-details').value = '';
+                    loadKernelData(); // Recargar la bitácora
+                } else {
+                    alert('Error al guardar en el diario.');
+                }
+            } catch (err) {
+                alert('Error de conexión con el Kernel.');
+            }
+        }
+
+        async function executeScript(id) {
+            const outDiv = document.getElementById(`output-${id}`);
+            outDiv.style.display = 'block';
+            outDiv.innerText = 'Ejecutando script en el sistema...';
+            
+            try {
+                const res = await fetch('/api/execute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ script_id: id })
+                });
+                const data = await res.json();
+                outDiv.innerText = data.output;
+            } catch (err) {
+                outDiv.innerText = 'Error de comunicación con el Kernel.';
+            }
+        }
+
+        loadKernelData();
+    </script>
+</body>
+</html>

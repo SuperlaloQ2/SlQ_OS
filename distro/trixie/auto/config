@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free-firmware" \
+  --binary-images iso-hybrid \
+  --bootloaders "grub-efi,syslinux" \
+  --debian-installer none \
+  --apt-recommends false \
+  --security true \
+  --linux-flavours amd64 \
+  --iso-application "SlQ-OS" \
+  --iso-volume "SlQ-OS" \
+  --bootappend-live "boot=live components quiet splash live-config.locales=es_CL.UTF-8 live-config.keyboard-layouts=latam live-config.timezone=America/Santiago live-config.username=lalo live-config.user-fullname=Lalo" \
+  "${@}"
