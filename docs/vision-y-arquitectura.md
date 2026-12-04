@@ -2,11 +2,13 @@
 
 ## Identidad y filosofia
 
-SlQ-OS es una distribucion de software libre en desarrollo, basada en Arch
-Linux. Su proposito es ofrecer una base Linux pequena, eficiente y robusta que
-el usuario pueda convertir en la herramienta que necesite: un entorno de
-desarrollo, una estacion tecnica o una plataforma para programar y construir
-soluciones destinadas a computadoras, Raspberry Pi y otros dispositivos.
+SlQ-OS es un proyecto de software libre en desarrollo. Su perfil candidato para
+la distro es Debian 13 (Trixie) amd64 con XFCE; el repositorio también conserva
+configuraciones experimentales de Ubuntu y Arch Linux. Ninguno de esos perfiles
+debe considerarse una imagen lista para distribuir hasta completar la
+compilación y las pruebas documentadas. El propósito es ofrecer una base Linux
+pequeña y adaptable para un entorno de desarrollo y una plataforma para crear
+software.
 
 La distribucion debe empezar con lo esencial y dejar que cada persona decida
 que instalar. Ser minimalista no significa limitar al usuario: significa no
@@ -29,7 +31,7 @@ SlQ-OS se plantea además como un puente entre las personas, sus computadoras y 
 
 ## Qué es SlQ-OS hoy
 
-SlQ-OS es actualmente un proyecto de software que se ejecuta sobre Linux; no reemplaza el kernel ni constituye todavía una distribución autónoma. Integra una terminal interactiva, un intérprete de instrucciones y scripts `.slq`, servicios auxiliares y un Frontweb servido con Node.js y Express.
+SlQ-OS es actualmente una aplicación que se ejecuta sobre un sistema operativo; no reemplaza el kernel. Integra una terminal interactiva, un intérprete de instrucciones y scripts `.slq`, servicios auxiliares y un Frontweb servido con Node.js y Express. El perfil Debian con XFCE está en preparación y aún no constituye una distribución autónoma validada.
 
 La terminal puede iniciar el servidor web junto con la sesión interactiva. El Frontweb organiza archivos en secciones —imágenes, videos, documentos y proyectos— y permite administrarlos con autenticación. El servidor local escucha en `127.0.0.1`; esta configuración protege el acceso frente a otros equipos de la red, pero significa que el portal no está publicado para acceso remoto por defecto.
 
@@ -37,16 +39,19 @@ La IA actual puede configurarse para usar un servicio compatible con una API de 
 
 Estas capacidades son la base existente del proyecto, no una afirmación de que SlQ-OS ya pueda aprender por sí solo, controlar cualquier dispositivo IoT, entender cualquier idioma o desarrollar y desplegar autónomamente nuevas versiones.
 
-La variante Arch y el paquete SlQ_IA estan en desarrollo. El perfil actual
-prepara un medio live x86_64 con XFCE sin persistencia; incluye el instalador
-interactivo `archinstall`, pero aún no configura automáticamente SlQ en la
-instalación persistente. No demuestra soporte de Raspberry Pi. La imagen debe
-validarse en máquinas virtuales y en cada clase de hardware objetivo antes de
-publicarse como compatible.
+El perfil Debian Trixie define XFCE, Node.js, Express y Calamares, y contiene
+hooks para Ollama que dependen de archivos locales ignorados por Git. Por tanto,
+un clon del repositorio no basta para producir una ISO completa. La
+configuración Ubuntu Noble y el perfil Arch son alternativas experimentales y
+no deben confundirse con el objetivo Debian. Ninguna imagen demuestra soporte
+de Raspberry Pi ni de hardware no probado. Consulta la
+[guía de preparación de la distro](./creacion-de-distro.md) antes de compilar.
 
 ## Componentes y limites
 
-- **Arch Linux** aporta la base rolling release y su sistema de paquetes.
+- **Debian 13 (Trixie)** es la base candidata del perfil de distro en
+  preparación; las configuraciones de Ubuntu y Arch se mantienen como perfiles
+  experimentales separados.
 - **SlQ-OS** integra el shell, el interprete SlQ, utilidades de sistema y el
   Frontweb.
 - **SlQ_IA (`@slq/ia`)** encapsula adaptadores para Ollama local y APIs remotas
@@ -118,10 +123,10 @@ terminal conserva sus comandos y explica cómo configurar el proveedor; no debe
 simular una respuesta de IA. Los proveedores remotos siguen siendo optativos y
 deben informar cuándo se envía información fuera del equipo.
 
-### Estado y fases
+### Estado del perfil Arch y fases
 
 Esta experiencia completa es una meta de producto, no el estado actual. El
-perfil Arch declara XFCE, Firefox, LightDM y `archinstall` para el medio live,
+perfil Arch alternativo declara XFCE, Firefox, LightDM y `archinstall` para el medio live,
 pero la ISO debe construirse y validarse en una máquina virtual antes de
 considerar estable el arranque gráfico. El perfil configura el inicio
 automático de la terminal SlQ, la configuración inicial de credenciales, el
