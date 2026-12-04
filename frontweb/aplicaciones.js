@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   let todas = [];
-  let categoriaActual = 'Todas';
+  let categoriaActual = null;
 
   async function pedir(url, opciones) {
     const respuesta = await fetch(url, opciones);
@@ -34,7 +34,7 @@
   function filtrar() {
     const q = $('buscar').value.trim().toLowerCase();
     return todas.filter((a) =>
-      (categoriaActual === 'Todas' || a.categoria === categoriaActual) &&
+      (!categoriaActual || categoriaActual === 'Todas' || a.categoria === categoriaActual) &&
       (!q || a.nombre.toLowerCase().includes(q) || a.categoria.toLowerCase().includes(q)));
   }
 
@@ -44,9 +44,18 @@
     $('categorias').replaceChildren(...nombres.map((nombre) => {
       const boton = document.createElement('button');
       boton.type = 'button';
-      boton.className = nombre === categoriaActual ? 'action-button' : 'action-button secondary-button';
-      boton.textContent = nombre;
-      boton.addEventListener('click', () => { categoriaActual = nombre; pintarCategorias(); pintar(); });
+      const seleccionado = nombre === categoriaActual;
+      const cantidad = nombre === 'Todas'
+        ? todas.length
+        : todas.filter((app) => app.categoria === nombre).length;
+      boton.className = seleccionado ? 'action-button' : 'action-button secondary-button';
+      boton.textContent = `${nombre} · ${cantidad}`;
+      boton.setAttribute('aria-pressed', String(seleccionado));
+      boton.addEventListener('click', () => {
+        categoriaActual = seleccionado ? null : nombre;
+        pintarCategorias();
+        pintar();
+      });
       return boton;
     }));
   }
@@ -83,10 +92,33 @@
   }
 
   function pintar() {
+    const consulta = $('buscar').value.trim();
+    const hayFiltro = Boolean(consulta || categoriaActual);
     const lista = filtrar();
     $('rejilla').replaceChildren(...lista.map(tarjeta));
-    $('vacio').hidden = lista.length > 0;
-    if (todas.length) aviso(`${lista.length} de ${todas.length} aplicaciones`);
+    $('rejilla').hidden = !hayFiltro || lista.length === 0;
+    $('sin-resultados').hidden = !hayFiltro || lista.length > 0;
+    $('mensaje-vacio').textContent = consulta
+      ? `No se encontraron aplicaciones instaladas para «${consulta}».`
+      : 'No hay aplicaciones en esta categoría.';
+    const buscarDebian = $('buscar-debian');
+    const notaDebian = $('nota-debian');
+    buscarDebian.hidden = !consulta || lista.length > 0;
+    notaDebian.hidden = buscarDebian.hidden;
+    if (!buscarDebian.hidden) {
+      const params = new URLSearchParams({
+        keywords: consulta,
+        searchon: 'names',
+        suite: 'stable',
+        section: 'all'
+      });
+      buscarDebian.href = `https://packages.debian.org/search?${params}`;
+    }
+    if (!hayFiltro) {
+      aviso('Elige una categoría o busca una aplicación.');
+    } else {
+      aviso(`${lista.length} de ${todas.length} aplicaciones`);
+    }
   }
 
   async function abrir(app, boton) {

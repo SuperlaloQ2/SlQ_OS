@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Estado, actualizaciones y fuentes de software de SlQ-OS">
+  <title>Mantenimiento | SlQ-OS Frontweb</title>
+  <link rel="stylesheet" href="/frontweb/styles.css">
+  <script src="/frontweb/mantenimiento.js" defer></script>
+  <script src="/frontweb/nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Volver al inicio de SlQ-OS">
+      <span class="brand-mark">S</span>
+      <span>SlQ-OS <small>FRONTWEB</small></span>
+    </a>
+    <nav class="header-nav" aria-label="Navegación principal"></nav>
+  </header>
+  <main class="container maintenance-page">
+    <section class="page-heading">
+      <p class="eyebrow">CUIDADO DEL EQUIPO</p>
+      <h1>Mantenimiento</h1>
+      <p class="hero-copy">Consulta el estado del equipo, las actualizaciones disponibles y las fuentes de software configuradas.</p>
+      <div class="maintenance-actions">
+        <button id="actualizar-estado" class="action-button" type="button">⟳ Actualizar estado</button>
+        <button id="buscar-actualizaciones" class="action-button secondary-button" type="button">Buscar actualizaciones</button>
+      </div>
+      <p id="estado-mantenimiento" class="status-message" role="status" aria-live="polite">Cargando estado del equipo…</p>
+    </section>
+
+    <section class="maintenance-section" aria-labelledby="estado-heading">
+      <div class="maintenance-section-heading">
+        <div><p class="eyebrow">RESUMEN</p><h2 id="estado-heading">Estado actual</h2></div>
+        <span id="fecha-estado" class="status-message"></span>
+      </div>
+      <div id="metricas" class="maintenance-grid"></div>
+    </section>
+
+    <section class="maintenance-section" aria-labelledby="updates-heading">
+      <div class="maintenance-section-heading">
+        <div><p class="eyebrow">PAQUETES</p><h2 id="updates-heading">Actualizaciones</h2></div>
+        <span id="fecha-actualizaciones" class="status-message"></span>
+      </div>
+      <div id="resumen-actualizaciones" class="maintenance-notice">Consultando actualizaciones…</div>
+      <ul id="lista-actualizaciones" class="maintenance-package-list"></ul>
+      <p class="maintenance-help">SlQ-OS comprueba actualizaciones una vez por semana mientras está en ejecución. La comprobación no instala ni elimina paquetes. Si el equipo no tiene permisos de administrador, se usarán los índices APT locales hasta que el sistema los actualice. El origen candidato se consulta desde esos índices y puede no estar disponible.</p>
+    </section>
+
+    <section class="maintenance-section" aria-labelledby="sources-heading">
+      <div class="maintenance-section-heading">
+        <div><p class="eyebrow">PROCEDENCIA</p><h2 id="sources-heading">Fuentes de software</h2></div>
+      </div>
+      <p class="maintenance-help">Las fuentes se clasifican según la distribución detectada. Las fuentes de terceros no son necesariamente maliciosas; comprueba quién las mantiene y qué paquetes ofrecen. El origen candidato se consulta desde los índices APT locales y puede no estar disponible. SlQ-OS no cambia fuentes ni instala software.</p>
+      <div id="resumen-fuentes" class="maintenance-notice">Leyendo fuentes configuradas…</div>
+      <ul id="lista-fuentes" class="maintenance-source-list"></ul>
+    </section>
+  </main>
+  <footer class="site-footer"><span>SlQ-OS Frontweb</span><span>Mantenimiento local del sistema</span></footer>
+</body>
+</html>

@@ -1,35 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portal web personalizado, alojado localmente por SlQ-OS">
+  <title>Portal web personalizado | SlQ-OS</title>
+  <link rel="stylesheet" href="/frontweb/styles.css">
+  <script src="/frontweb/portal.js" defer></script>
+  <script src="/frontweb/nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Volver al inicio de SlQ-OS">
+      <span class="brand-mark">S</span>
+      <span>SlQ-OS <small>PORTAL LOCAL</small></span>
+    </a>
+    <nav class="header-nav" aria-label="Navegación principal">
+      <a href="/">Inicio</a>
+      <a href="/frontweb/portal.html" aria-current="page">Portal</a>
+    </nav>
+  </header>
 
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-            <meta charset="UTF-8">
-            <title>Portal de Prueba de Lalo</title>
-            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-        </head>
-        <body class="bg-dark text-light p-5">
-            <div class="container">
-                <h1 class="mb-4">🌟 Portal de Prueba de Lalo</h1>
-                <p class="text-secondary mb-4">Generado automáticamente por Lalo para tu comodidad.</p>
-                <div class="row g-3">
-                    
-                        <div class="col-md-4">
-                            <div class="card p-3 bg-secondary text-white border-0 shadow rounded-3">
-                                <h3>▶️ YouTube</h3>
-                                <p class="text-info mb-3">https://youtube.com</p>
-                                <a href="https://youtube.com" target="_blank" class="btn btn-light btn-sm rounded-pill">Visitar Sitio</a>
-                            </div>
-                        </div>
-                    
-                        <div class="col-md-4">
-                            <div class="card p-3 bg-secondary text-white border-0 shadow rounded-3">
-                                <h3>🌐 Servidor Local</h3>
-                                <p class="text-info mb-3">Puerto: 8080</p>
-                                <span class="badge bg-success p-2">Servicio Local Activo</span>
-                            </div>
-                        </div>
-                    
-                </div>
+  <main class="container portal-page">
+    <section class="page-heading">
+      <p class="eyebrow">TU ESPACIO LOCAL</p>
+      <h1 id="portal-title">Portal web personalizado</h1>
+      <p id="portal-subtitle" class="hero-copy">Cargando tu portal…</p>
+      <p id="portal-status" class="status-message" role="status" aria-live="polite"></p>
+      <div class="portal-toolbar">
+        <button id="portal-edit-button" class="action-button" type="button" hidden>Personalizar portal</button>
+        <span class="portal-local-address">Alojado en este equipo: <a id="portal-local-link" href="/frontweb/portal.html"></a></span>
+      </div>
+    </section>
+
+    <details class="portal-help">
+      <summary>Ayuda: ¿cómo uso mi portal?</summary>
+      <ol>
+        <li>Pulsa <strong>Personalizar portal</strong> para cambiar el nombre y la descripción.</li>
+        <li>Agrega redes sociales o páginas con su nombre y dirección HTTPS.</li>
+        <li>Marca las casillas de los enlaces que quieras mostrar; usa <strong>Quitar</strong> para eliminar un acceso guardado.</li>
+        <li>Pulsa <strong>Guardar cambios</strong>. El portal y sus enlaces quedan guardados en este equipo.</li>
+      </ol>
+      <p>Los enlaces se abren en otra pestaña. SlQ-OS no guarda contraseñas ni publica el portal en Internet.</p>
+    </details>
+
+    <section id="portal-links" class="portal-link-sections" aria-label="Enlaces del portal"></section>
+    <p id="portal-empty" class="empty-state" hidden></p>
+
+    <section id="portal-editor" class="portal-editor" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>Personaliza tu portal</h2>
+          <p>Agrega o quita enlaces aquí y elige cuáles quieres mostrar en tu página local.</p>
+        </div>
+      </div>
+      <form id="portal-form">
+        <label class="portal-field">
+          <span>Nombre del portal</span>
+          <input id="portal-title-input" type="text" maxlength="80" required>
+        </label>
+        <label class="portal-field">
+          <span>Descripción</span>
+          <input id="portal-subtitle-input" type="text" maxlength="180">
+        </label>
+        <div class="portal-selection-grid">
+          <fieldset class="portal-selection">
+            <legend>Redes sociales</legend>
+            <div class="portal-add-link">
+              <label class="portal-field">
+                <span>Nombre de la red</span>
+                <input id="portal-social-name" type="text" maxlength="100" placeholder="Ej. Mastodon">
+              </label>
+              <label class="portal-field">
+                <span>Dirección HTTPS</span>
+                <input id="portal-social-url" type="url" maxlength="2048" placeholder="https://ejemplo.com">
+              </label>
+              <button id="portal-add-social" class="file-button" type="button">Agregar red social</button>
             </div>
-        </body>
-        </html>
-        
+            <div id="portal-social-options" class="portal-options"></div>
+          </fieldset>
+          <fieldset class="portal-selection">
+            <legend>Páginas web</legend>
+            <div class="portal-add-link">
+              <label class="portal-field">
+                <span>Nombre de la página</span>
+                <input id="portal-web-name" type="text" maxlength="100" placeholder="Ej. Mi blog">
+              </label>
+              <label class="portal-field">
+                <span>Dirección HTTPS</span>
+                <input id="portal-web-url" type="url" maxlength="2048" placeholder="https://ejemplo.com">
+              </label>
+              <button id="portal-add-web" class="file-button" type="button">Agregar página web</button>
+            </div>
+            <div id="portal-web-options" class="portal-options"></div>
+          </fieldset>
+        </div>
+        <div class="portal-form-actions">
+          <button id="portal-save-button" class="action-button" type="submit">Guardar cambios</button>
+          <button id="portal-cancel-button" class="file-button secondary-button" type="button">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <p class="manager-note portal-note">Este portal se sirve desde SlQ-OS en este equipo. Los cambios se guardan localmente y no publican tus enlaces en Internet.</p>
+  </main>
+
+  <footer class="site-footer">
+    <span>SlQ-OS · Portal web personalizado</span>
+    <span>Servidor local: <span id="portal-footer-address"></span></span>
+  </footer>
+</body>
+</html>

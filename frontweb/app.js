@@ -866,13 +866,15 @@ async function loadData() {
       searchInput.addEventListener('input', renderScripts);
       return;
     }
+    if (linkPage) {
+      setUpLinksPage();
+      return;
+    }
 
     catalog = await apiRequest('/api/files', { headers: { Accept: 'application/json' } });
     if (homeGrid) {
       statusMessage.textContent = 'Elige una categoría para ver y administrar su contenido.';
       renderHome();
-    } else if (linkPage) {
-      setUpLinksPage();
     } else if (page && fileGrid && searchInput && statusMessage && emptyState) {
       setUpFileManager();
       if (page.dataset.category === 'proyectos') setUpProjectApproval();

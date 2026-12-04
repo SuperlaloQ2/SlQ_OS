@@ -3,8 +3,8 @@
     ['/', 'Inicio'], ['/frontweb/aplicaciones.html', 'Aplicaciones'],
     ['/documentos', 'Documentos'], ['/imagenes', 'Imágenes'], ['/videos', 'Videos'],
     ['/proyectos', 'Proyectos'], ['/scripts', 'Scripts SlQ'], ['/correos', 'Correos'],
-    ['/redes-sociales', 'Redes sociales'], ['/webs-destacadas', 'Webs destacadas'],
-    ['/frontweb/portal.html', 'Portal'], ['/frontweb/ayuda.html', 'Ayuda']
+    ['/frontweb/portal.html', 'Portal'], ['/frontweb/mantenimiento.html', 'Mantenimiento'],
+    ['/frontweb/ayuda.html', 'Ayuda']
   ];
   const limpiar = (ruta) => ruta.replace(/\.html$/, '').replace(/^\/frontweb/, '') || '/';
 

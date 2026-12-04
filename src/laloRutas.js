@@ -1,11 +1,9 @@
 const express = require('express');
 const { processNaturalQuery } = require('./aiAssistant');
 const notifier = require('./laloFriendlyNotifier');
-const webBuilder = require('./slqWebBuilder');
 const { infoSistema } = require('./infoSistema');
 
 const json = express.json({ limit: '16kb' });
-const URL_SEGURA = /^(https?:\/\/|#)/i;
 
 module.exports = function montarLalo(app) {
   app.get('/api/estado', (_req, res) => {
@@ -19,22 +17,6 @@ module.exports = function montarLalo(app) {
   app.post('/api/optimizar', (_req, res) => {
     notifier.notificarEscritorio('Ajuste de velocidad', 'Solicitud de ajuste de velocidad recibida.');
     res.json(notifier.obtenerRespuestaAmigable('RAM_PURGE'));
-  });
-
-  app.post('/api/crear-portal', json, (req, res) => {
-    const { titulo, elementos } = req.body || {};
-    const lista = (Array.isArray(elementos) ? elementos : [])
-      .filter((e) => e && typeof e.nombre === 'string' && typeof e.url === 'string' && URL_SEGURA.test(e.url))
-      .slice(0, 20);
-    const ruta = webBuilder.generarWebHTML5({
-      titulo: typeof titulo === 'string' && titulo.trim() ? titulo.trim().slice(0, 100) : 'Mi Portal Personal',
-      elementos: lista.length ? lista : [
-        { nombre: 'Buscador', url: 'https://duckduckgo.com', icono: '🔍' },
-        { nombre: 'Utilidades SlQ', url: '#', icono: '⚙️' }
-      ]
-    });
-    notifier.notificarEscritorio('Portal Creado', 'He preparado tu nueva página web de accesos directos.');
-    res.json({ exito: true, mensaje: 'Portal generado con éxito.', ruta });
   });
 
   app.post('/api/ai/query', json, (req, res) => {

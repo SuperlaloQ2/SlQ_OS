@@ -7,6 +7,8 @@ const { createApplicationManager } = require('./applicationManager');
 const { createWebAuthMiddleware, getWebCredentials } = require('./auth');
 const { createProjectManager } = require('./projectManager');
 const { createLinkManager } = require('./linkManager');
+const { createPortalManager } = require('./portalManager');
+const { createMaintenanceManager } = require('./maintenanceManager');
 
 const assetDirectories = ['imagenes', 'videos', 'documentos', 'proyectos'];
 const linkPages = {
@@ -236,12 +238,19 @@ function createWebServer(rootDirectory = process.cwd(), options = {}) {
   app.get('/favicon.ico', (_request, response) => {
     response.status(204).end();
   });
-  app.use(createApplicationManager(options).router);
+  const applicationManager = createApplicationManager(options);
+  app.use(applicationManager.router);
+  const maintenanceManager = createMaintenanceManager(root, {
+    ...options.maintenance,
+    getApplications: applicationManager.getApplications
+  });
+  app.use(maintenanceManager.router);
   app.use(createFileManagerRouter(root));
   const projectManager = createProjectManager(root, options);
   app.use(projectManager.router);
   const linkManager = createLinkManager(root, options);
   app.use(linkManager.router);
+  app.use(createPortalManager(root));
   if (typeof options.extend === 'function') options.extend(app, { root });
 
   app.use(async (request, response) => {
@@ -399,7 +408,9 @@ function createWebServer(rootDirectory = process.cwd(), options = {}) {
     }
   });
 
-  return http.createServer(app);
+  const server = http.createServer(app);
+  server.once('close', () => maintenanceManager.close());
+  return server;
 }
 
 module.exports = { createWebServer };

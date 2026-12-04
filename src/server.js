@@ -1,15 +1,25 @@
 const express = require('express');
 const path = require('path');
 const notifier = require('./laloFriendlyNotifier');
-const webBuilder = require('./slqWebBuilder');
 const { processNaturalQuery } = require('./aiAssistant');
+const { getApplicationEntries } = require('./applicationManager');
+const { createLinkManager } = require('./web/linkManager');
+const { createPortalManager } = require('./web/portalManager');
+const { createMaintenanceManager } = require('./web/maintenanceManager');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const root = path.resolve(__dirname, '..');
 
 app.use(express.json());
+app.use(require('./localOnly'));
 app.use('/frontweb', express.static(path.join(__dirname, '../frontweb')));
 app.use(express.static(path.join(__dirname, '../frontweb')));
+app.use(createLinkManager(root).router);
+app.use(createPortalManager(root));
+app.use(createMaintenanceManager(root, {
+    getApplications: async () => getApplicationEntries()
+}).router);
 
 // Ruta de bienvenida / Estado de Lalo
 const apiRouter = express.Router();
@@ -46,27 +56,8 @@ apiRouter.post('/optimizar', (req, res) => {
     res.json(notifier.obtenerRespuestaAmigable('RAM_PURGE'));
 });
 
-// Endpoint para que Lalo cree un portal web autónomo a pedido del usuario
-apiRouter.post('/crear-portal', (req, res) => {
-    const { titulo, elementos } = req.body;
-    const rutaGenerada = webBuilder.generarWebHTML5({
-        titulo: titulo || "Mi Portal Personal",
-        elementos: elementos || [
-            { nombre: "Buscador", url: "https://duckduckgo.com", icono: "🔍" },
-            { nombre: "Utilidades SlQ", url: "#", icono: "⚙️" }
-        ]
-    });
-    
-    notifier.notificarEscritorio("Portal Creado", "He preparado tu nueva página web de accesos directos.");
-    res.json({
-        exito: true,
-        mensaje: "Portal generado con éxito.",
-        ruta: rutaGenerada
-    });
-});
-
 app.use('/api', apiRouter);
 
-app.listen(PORT, () => {
+app.listen(PORT, '127.0.0.1', () => {
     console.log(`[Lalo Kernel] Servidor cognitivo corriendo en http://localhost:${PORT}`);
 });

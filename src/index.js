@@ -3,16 +3,24 @@ const path = require('path');
 const { getApplicationEntries, launchApplication } = require('./applicationManager');
 const { processNaturalQuery } = require('./aiAssistant');
 const notifier = require('./laloFriendlyNotifier');
-const webBuilder = require('./slqWebBuilder');
 const { createScriptLibraryRouter } = require('./web/scriptLibrary');
+const { createLinkManager } = require('./web/linkManager');
+const { createPortalManager } = require('./web/portalManager');
+const { createMaintenanceManager } = require('./web/maintenanceManager');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const root = path.resolve(__dirname, '..');
 
 app.use(express.json());
 app.use(require('./localOnly'));
 app.use(require('./staticGuard'));
-app.use(createScriptLibraryRouter(path.resolve(__dirname, '..')));
+app.use(createScriptLibraryRouter(root));
+app.use(createLinkManager(root).router);
+app.use(createPortalManager(root));
+app.use(createMaintenanceManager(root, {
+  getApplications: async () => getApplicationEntries()
+}).router);
 app.use(express.static(path.join(__dirname, 'web')));
 app.use('/frontweb', express.static(path.join(__dirname, '../frontweb'), { extensions: ['html'] }));
 app.use(express.static(path.join(__dirname, '../frontweb'), { extensions: ['html'] }));
@@ -27,26 +35,6 @@ app.post('/api/optimizar', (_req, res) => {
     'Solicitud de ajuste de velocidad recibida.'
   );
   res.json(notifier.obtenerRespuestaAmigable('RAM_PURGE'));
-});
-
-app.post('/api/crear-portal', (req, res) => {
-  const { titulo, elementos } = req.body || {};
-  const rutaGenerada = webBuilder.generarWebHTML5({
-    titulo: titulo || 'Mi Portal Personal',
-    elementos: elementos || [
-      { nombre: 'Buscador', url: 'https://duckduckgo.com', icono: '🔍' },
-      { nombre: 'Utilidades SlQ', url: '#', icono: '⚙️' }
-    ]
-  });
-  notifier.notificarEscritorio(
-    'Portal Creado',
-    'He preparado tu nueva página web de accesos directos.'
-  );
-  res.json({
-    exito: true,
-    mensaje: 'Portal generado con éxito.',
-    ruta: rutaGenerada
-  });
 });
 
 // Endpoint principal de la IA de Lalo

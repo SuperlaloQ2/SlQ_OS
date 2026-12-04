@@ -21,7 +21,7 @@
     <section class="page-heading">
       <p class="eyebrow">SISTEMA</p>
       <h1>Aplicaciones</h1>
-      <p class="hero-copy">Elige una aplicación instalada para abrirla.</p>
+      <p class="hero-copy">Explora por categoría o busca una aplicación instalada.</p>
       <label class="search">
         <span aria-hidden="true">⌕</span>
         <span class="visually-hidden">Buscar aplicaciones</span>
@@ -30,9 +30,13 @@
       </label>
       <p id="estado" class="status-message" role="status">Cargando aplicaciones…</p>
     </section>
-    <nav id="categorias" class="manager-buttons" aria-label="Categorías"></nav>
+    <nav id="categorias" class="application-category-buttons" aria-label="Categorías de aplicaciones"></nav>
     <section id="rejilla" class="category-grid" aria-label="Aplicaciones disponibles"></section>
-    <p id="vacio" class="empty-state" hidden>No hay aplicaciones que coincidan con la búsqueda.</p>
+    <section id="sin-resultados" class="empty-state" aria-live="polite" hidden>
+      <p id="mensaje-vacio">No hay aplicaciones que coincidan con la búsqueda.</p>
+      <a id="buscar-debian" target="_blank" rel="noopener noreferrer" hidden>Buscar en los paquetes oficiales de Debian</a>
+      <p id="nota-debian" hidden>La búsqueda solo consulta el catálogo web; no instala programas.</p>
+    </section>
   </main>
   <footer class="site-footer"><span>SlQ-OS Frontweb</span><span>Aplicaciones del sistema</span></footer>
 </body>
