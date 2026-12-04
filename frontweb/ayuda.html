@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ayuda para usar SlQ-OS">
-  <title>Ayuda | SlQ-OS Frontweb</title>
+  <meta name="description" content="Guía de SlQ-OS, Lalo y uso seguro de la terminal">
+  <title>Ayuda y guía segura | SlQ-OS Frontweb</title>
   <link rel="stylesheet" href="/frontweb/styles.css">
   <script src="/frontweb/nav.js" defer></script>
 </head>
@@ -16,43 +16,183 @@
     </a>
     <nav class="header-nav" aria-label="Navegación principal"></nav>
   </header>
-  <main class="container category-page">
+  <main class="container help-page">
     <section class="page-heading">
-      <p class="eyebrow">AYUDA</p>
-      <h1>Cómo usar SlQ-OS</h1>
-      <p class="hero-copy">Una guía corta para empezar. Todo funciona en tu propio equipo.</p>
+      <p class="eyebrow">GUÍA DEL SISTEMA</p>
+      <h1>Ayuda para SlQ-OS</h1>
+      <p class="hero-copy">Aprende a usar las secciones, pedir ayuda a Lalo y consultar el equipo desde la terminal con precaución.</p>
     </section>
-    <section class="category-grid" aria-label="Temas de ayuda">
-      <article class="category-card">
-        <h2>Hablar con Lalo</h2>
-        <p>Escribe en el cuadro de la portada y pulsa Enviar. Prueba con «¿Qué hora es?», «¿Cuál es mi IP?», «Abre calculadora» o cualquier pregunta. Sin internet, Lalo responde con su IA local, y la primera respuesta puede tardar unos segundos. Verifica siempre los datos importantes.</p>
-      </article>
-      <article class="category-card">
-        <h2>Aplicaciones</h2>
-        <p>En <a href="/frontweb/aplicaciones.html">Aplicaciones</a> están todos los programas instalados. Busca por nombre, filtra por categoría y pulsa Abrir. También puedes pedirle a Lalo: «Abre firefox».</p>
-      </article>
-      <article class="category-card">
-        <h2>Documentos, imágenes y videos</h2>
-        <p>Sube archivos de hasta 50 MB, crea carpetas y copia, mueve, renombra o elimina elementos. Solo puedes trabajar dentro de las carpetas autorizadas de SlQ-OS.</p>
-      </article>
-      <article class="category-card">
-        <h2>Proyectos y scripts</h2>
-        <p>Los proyectos nuevos se analizan y se aceptan desde <a href="/proyectos">Proyectos</a> antes de mostrarse. Los programas en lenguaje SlQ (.slq) se ejecutan desde <a href="/scripts">Scripts SlQ</a>.</p>
-      </article>
-      <article class="category-card">
-        <h2>Accesos guardados</h2>
-        <p>El portal permite agregar y quitar redes sociales y páginas web, y mostrarlas como accesos directos. SlQ-OS no guarda contraseñas: el inicio de sesión de cada servicio se hace en su propia página. Correos se administra desde su sección.</p>
-      </article>
-      <article class="category-card">
-        <h2>Crear un portal</h2>
-        <p>Abre <a href="/frontweb/portal.html">Portal web personalizado</a> para agregar y elegir tus redes y páginas favoritas, cambiar el nombre y la descripción, y guardar tu página local.</p>
-      </article>
-      <article class="category-card">
-        <h2>Si algo no responde</h2>
-        <p>Recarga la página con F5. Si Lalo no abre una aplicación, búscala en Aplicaciones. Si Lalo tarda mucho sin internet, es normal en la primera consulta: está cargando su modelo.</p>
-      </article>
+
+    <nav class="help-index" aria-label="Contenido de la ayuda">
+      <a href="#primeros-pasos">Primeros pasos</a>
+      <a href="#lalo">Lalo</a>
+      <a href="#secciones">Secciones</a>
+      <a href="#terminal">Terminal segura</a>
+      <a href="#slq">Comandos SlQ</a>
+      <a href="#privacidad">Privacidad y seguridad</a>
+      <a href="#problemas">Solución de problemas</a>
+    </nav>
+
+    <section id="primeros-pasos" class="help-section">
+      <p class="eyebrow">INICIO RÁPIDO</p>
+      <h2>Primeros pasos</h2>
+      <ol class="help-steps">
+        <li>Usa la navegación superior para abrir Aplicaciones, tus archivos, proyectos, scripts, el portal o Mantenimiento.</li>
+        <li>En la portada, escribe a Lalo una pregunta o una petición sencilla, como «¿Qué hora es?» o «Abre la calculadora».</li>
+        <li>Empieza consultando antes de cambiar o eliminar algo. Lee los mensajes de confirmación y revisa el resultado.</li>
+        <li>Si una sección no carga después de actualizar el servidor, reinicia SlQ-OS y recarga la página.</li>
+      </ol>
+      <p class="help-callout">SlQ-OS funciona localmente en este equipo. Algunas respuestas de Lalo, búsquedas web y funciones de IA pueden requerir Internet o un servicio configurado.</p>
+    </section>
+
+    <section id="lalo" class="help-section">
+      <p class="eyebrow">ASISTENTE</p>
+      <h2>Cómo pedir ayuda a Lalo</h2>
+      <div class="help-cards">
+        <article class="help-card">
+          <h3>Preguntas y acciones</h3>
+          <p>Escribe con palabras cotidianas. Elige <strong>Solo local</strong> para no enviar la consulta a Internet, o <strong>Permitir Internet</strong> para habilitar las respuestas web configuradas. «Escanear hardware», «obtener memoria», «obtener disco», «estado del sistema» y «mostrar procesos» consultan el equipo localmente en ambos modos. Confirma que el programa o dato corresponde a lo que pediste.</p>
+        </article>
+        <article class="help-card">
+          <h3>Respuestas locales y conexión</h3>
+          <p>En modo local, Lalo usa reglas directas para los datos del sistema y Ollama si está instalado y activo. La primera respuesta puede tardar. En modo Internet, las preguntas abiertas pueden usar servicios remotos; evita incluir contraseñas o datos privados.</p>
+        </article>
+        <article class="help-card">
+          <h3>Ayuda antes de usar la terminal</h3>
+          <p>Pídele a Lalo que explique un comando, qué información muestra y si modifica archivos. No ejecutes una instrucción que no entiendas; revisa también las opciones en la documentación del sistema.</p>
+        </article>
+      </div>
+      <p class="help-callout warning">La respuesta de una IA puede estar equivocada. Verifica comandos, rutas, permisos y resultados antes de actuar; Lalo no sustituye una copia de seguridad.</p>
+    </section>
+
+    <section id="secciones" class="help-section">
+      <p class="eyebrow">RECORRIDO</p>
+      <h2>Qué puedes hacer en cada sección</h2>
+      <div class="help-cards">
+        <article class="help-card">
+          <h3><a href="/frontweb/aplicaciones.html">Aplicaciones</a></h3>
+          <p>Elige una categoría o busca un programa instalado. Abre solo aplicaciones que reconozcas. Si no aparece, puedes consultar el catálogo Debian desde los resultados; ese enlace no instala programas.</p>
+        </article>
+        <article class="help-card">
+          <h3>Documentos, Imágenes y Videos</h3>
+          <p>Explora las carpetas autorizadas y usa sus controles para organizar archivos. La interfaz permite subir archivos de hasta 50 MB. Revisa el nombre y la ubicación antes de mover o borrar.</p>
+        </article>
+        <article class="help-card">
+          <h3><a href="/proyectos">Proyectos</a></h3>
+          <p>Inspecciona un proyecto antes de aprobarlo. Revisa los archivos y advertencias: el contenido de un proyecto puede incluir código. Ejecuta solo proyectos propios o de una fuente de confianza.</p>
+        </article>
+        <article class="help-card">
+          <h3><a href="/scripts">Scripts SlQ</a></h3>
+          <p>El catálogo organiza scripts por categoría. Puedes previsualizar los scripts de biblioteca. Los scripts ejecutables pueden invocar acciones del sistema: lee el código y confirma solo si confías en él.</p>
+        </article>
+        <article class="help-card">
+          <h3><a href="/frontweb/portal.html">Portal personalizado</a></h3>
+          <p>Cambia el título y la descripción, añade enlaces y elige cuáles aparecen. El portal se guarda y sirve desde este equipo; no publica tu página en Internet ni guarda contraseñas de otros servicios.</p>
+        </article>
+        <article class="help-card">
+          <h3><a href="/frontweb/mantenimiento.html">Mantenimiento</a></h3>
+          <p>Consulta espacio, memoria, carga, aplicaciones, paquetes instalados, fuentes APT y actualizaciones. La comprobación programada es semanal mientras SlQ-OS está en ejecución; no instala ni elimina paquetes.</p>
+        </article>
+        <article class="help-card">
+          <h3>Correos</h3>
+          <p>Administra los accesos disponibles en esa sección. Antes de abrir un enlace, comprueba el dominio. SlQ-OS no debe pedirte que compartas contraseñas en el chat.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="terminal" class="help-section">
+      <p class="eyebrow">BASH / LINUX</p>
+      <h2>Terminal: comandos de consulta</h2>
+      <p>Estos ejemplos son comandos Bash habituales en Linux. En Windows o macOS pueden variar o no estar disponibles. Escríbelos en la terminal, uno por vez; primero puedes preguntarle a Lalo qué hace cada uno.</p>
+      <div class="help-table-wrap">
+        <table class="help-table">
+          <thead><tr><th>Comando</th><th>Para qué sirve</th><th>Riesgo habitual</th></tr></thead>
+          <tbody>
+            <tr><td><code>pwd</code></td><td>Muestra la carpeta actual.</td><td>Solo consulta.</td></tr>
+            <tr><td><code>ls -lah</code></td><td>Lista archivos, incluidos los ocultos, con tamaños legibles.</td><td>Solo consulta; revisa que no compartas nombres privados.</td></tr>
+            <tr><td><code>cd Documentos</code></td><td>Entra en una carpeta llamada Documentos.</td><td>Cambia la ubicación de la terminal, no los archivos.</td></tr>
+            <tr><td><code>cd ..</code></td><td>Sube a la carpeta superior.</td><td>Cambia la ubicación de la terminal.</td></tr>
+            <tr><td><code>file nombre</code></td><td>Identifica el tipo de un archivo.</td><td>Solo consulta sus datos.</td></tr>
+            <tr><td><code>head -n 20 archivo</code></td><td>Muestra las primeras 20 líneas.</td><td>No lo uses con archivos que contengan secretos.</td></tr>
+            <tr><td><code>tail -n 20 archivo</code></td><td>Muestra las últimas 20 líneas.</td><td>Los registros pueden incluir datos privados.</td></tr>
+            <tr><td><code>grep -n "texto" archivo</code></td><td>Busca texto en un archivo e indica el número de línea.</td><td>La salida puede revelar información sensible.</td></tr>
+            <tr><td><code>df -h</code></td><td>Consulta el espacio usado y libre de los discos.</td><td>Solo consulta.</td></tr>
+            <tr><td><code>free -h</code></td><td>Consulta el uso de memoria.</td><td>Solo consulta.</td></tr>
+            <tr><td><code>uptime</code></td><td>Muestra el tiempo encendido y la carga del equipo.</td><td>Solo consulta.</td></tr>
+            <tr><td><code>uname -a</code></td><td>Muestra información del kernel y la arquitectura.</td><td>Solo consulta; oculta datos del equipo antes de publicarlos.</td></tr>
+            <tr><td><code>command -v nombre</code></td><td>Comprueba si un comando está disponible.</td><td>Solo consulta.</td></tr>
+            <tr><td><code>apt list --upgradable</code></td><td>Lista actualizaciones según los índices APT ya descargados.</td><td>Solo consulta; los índices pueden estar desactualizados. Usa Mantenimiento para refrescarlos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="help-callout">La terminal distingue mayúsculas y minúsculas. En los ejemplos, reemplaza <code>archivo</code>, <code>nombre</code> o <code>texto</code> por un valor apropiado. Las comillas ayudan cuando un nombre contiene espacios.</p>
+    </section>
+
+    <section id="slq" class="help-section">
+      <p class="eyebrow">LENGUAJE SlQ</p>
+      <h2>Comandos propios de SlQ</h2>
+      <p>Estos comandos se escriben en el intérprete SlQ; no son comandos Bash. Usa <code>ayuda</code> dentro de SlQ para ver su referencia. Algunas instrucciones leen el equipo y otras modifican datos.</p>
+      <div class="help-table-wrap">
+        <table class="help-table">
+          <thead><tr><th>Comando SlQ</th><th>Función</th><th>Precaución</th></tr></thead>
+          <tbody>
+            <tr><td><code>ayuda</code></td><td>Muestra la ayuda del intérprete.</td><td>Solo consulta.</td></tr>
+            <tr><td><code>escanear hardware</code></td><td>Resume CPU, memoria, discos y red local.</td><td>Consulta información del equipo; compártela solo si corresponde.</td></tr>
+            <tr><td><code>escanear software</code></td><td>Busca paquetes y programas disponibles.</td><td>La salida puede ser extensa.</td></tr>
+            <tr><td><code>escanear red</code></td><td>Inventaría equipos en la red privada local acotada.</td><td>Solo redes privadas /24 a /30 propias o autorizadas; no escanea Internet ni intenta identificar sistemas operativos.</td></tr>
+            <tr><td><code>conectar equipo.local 80</code></td><td>Prueba una conexión TCP al host y puerto indicados.</td><td>Conéctate únicamente a equipos propios o autorizados.</td></tr>
+            <tr><td><code>obtener memoria</code>, <code>obtener disco</code></td><td>Muestra la RAM disponible y el espacio libre y usado del volumen del sistema. Puedes pedir ambos a la vez: <code>obtener memoria, obtener disco</code>.</td><td>Solo consulta; no modifica archivos.</td></tr>
+            <tr><td><code>obtener ip en miIp</code></td><td>Guarda la dirección IP local en una variable.</td><td>La IP es información privada de la red.</td></tr>
+            <tr><td><code>definir nombre = "valor"</code>, <code>ver nombre</code></td><td>Guarda o muestra una variable de la sesión.</td><td>No guardes contraseñas ni tokens.</td></tr>
+            <tr><td><code>imprimir "Hola"</code></td><td>Muestra texto.</td><td>Solo salida.</td></tr>
+            <tr><td><code>guardarTexto "nota" en "nota.txt"</code></td><td>Escribe texto en un archivo.</td><td>Modifica archivos; confirma la ruta y conserva una copia.</td></tr>
+            <tr><td><code>leerTexto "nota.txt" en contenido</code></td><td>Lee un archivo a una variable.</td><td>No leas ni pegues secretos en servicios externos.</td></tr>
+            <tr><td><code>cargar tarea.slq</code></td><td>Ejecuta un script SlQ.</td><td>Lee y entiende el script antes de ejecutarlo.</td></tr>
+            <tr><td><code>ejecutarBash "comando" en salida</code></td><td>Ejecuta un comando del sistema y guarda su salida.</td><td>Puede realizar acciones reales; úsalo solo con comandos que entiendas.</td></tr>
+            <tr><td><code>matarProceso PID</code></td><td>Intenta finalizar un proceso.</td><td>Puede cerrar aplicaciones o perder trabajo no guardado.</td></tr>
+            <tr><td><code>eliminarArchivo "ruta"</code></td><td>Elimina un archivo.</td><td>Acción destructiva; revisa la ruta y respalda primero.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="privacidad" class="help-section">
+      <p class="eyebrow">ANTES DE CONFIRMAR</p>
+      <h2>Privacidad y seguridad</h2>
+      <ul class="help-list">
+        <li><strong>No ejecutes instrucciones copiadas a ciegas.</strong> Pide a Lalo una explicación, verifica cada parte y evita comandos que mezclen descarga y ejecución.</li>
+        <li><strong>Evita privilegios de administrador</strong> (<code>sudo</code>) salvo que entiendas el cambio y sea realmente necesario. Mantenimiento puede pedir autorización del sistema para refrescar índices APT.</li>
+        <li><strong>Detente ante borrados o cambios masivos.</strong> No uses comandos como <code>rm -rf</code>, formateo de discos o cambios recursivos de permisos si no conoces el efecto exacto.</li>
+        <li><strong>Revisa scripts y proyectos</strong> antes de aprobarlos o ejecutarlos. Una confirmación no garantiza que el código sea seguro.</li>
+        <li><strong>No compartas contraseñas, claves, tokens, archivos privados ni salidas de terminal sensibles</strong> con Lalo o en capturas públicas.</li>
+        <li><strong>Fuentes de software:</strong> Mantenimiento muestra los repositorios configurados y, cuando APT lo permite, el origen candidato de una actualización. Una fuente externa no es necesariamente maliciosa; comprueba el editor y la firma.</li>
+        <li><strong>Permisos web:</strong> SlQ-OS limita la administración web al equipo local y a carpetas autorizadas. Mantén el sistema y sus credenciales protegidos.</li>
+      </ul>
+    </section>
+
+    <section id="problemas" class="help-section">
+      <p class="eyebrow">ASISTENCIA</p>
+      <h2>Solución de problemas</h2>
+      <div class="help-cards">
+        <article class="help-card">
+          <h3>Una página no carga</h3>
+          <p>Recarga con F5. Si el servidor cambió, reinicia el proceso de SlQ-OS. Comprueba que estés usando la dirección local correcta y que el servidor esté activo.</p>
+        </article>
+        <article class="help-card">
+          <h3>Lalo no abre una aplicación</h3>
+          <p>Confirma que aparezca en Aplicaciones y que esté instalada en el entorno gráfico activo. Algunas aplicaciones no pueden abrirse desde sesiones remotas o sin escritorio.</p>
+        </article>
+        <article class="help-card">
+          <h3>No aparecen actualizaciones</h3>
+          <p>Abre Mantenimiento y pulsa Buscar actualizaciones. Puede requerir autorización para refrescar los índices. Si no hay autorización o conexión, el resultado usa índices locales y muestra el error.</p>
+        </article>
+        <article class="help-card">
+          <h3>Necesito más contexto</h3>
+          <p>Anota el mensaje de error y los pasos que lo provocaron. Antes de compartirlo, elimina nombres de usuario, rutas privadas, IP, tokens y cualquier dato sensible.</p>
+        </article>
+      </div>
     </section>
   </main>
-  <footer class="site-footer"><span>SlQ-OS Frontweb</span><span>Guía de uso</span></footer>
+  <footer class="site-footer"><span>SlQ-OS Frontweb</span><span>Guía de uso y seguridad</span></footer>
 </body>
 </html>

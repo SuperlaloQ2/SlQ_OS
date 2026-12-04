@@ -99,7 +99,7 @@ test('Express authenticates and safely serves the Frontweb and managed files', a
   for (const asset of ['slq-os-icon.svg', 'slq-os-mark.svg', 'slq-ai-mark.svg']) {
     fs.copyFileSync(path.join(__dirname, '../frontweb/assets', asset), path.join(root, 'frontweb/assets', asset));
   }
-  for (const page of ['redes-sociales.html', 'correos.html', 'webs-destacadas.html']) {
+  for (const page of ['redes-sociales.html', 'correos.html', 'webs-destacadas.html', 'ayuda.html']) {
     fs.copyFileSync(path.join(__dirname, '../frontweb', page), path.join(root, 'frontweb', page));
   }
   for (const page of ['portal.html', 'portal.js']) {
@@ -132,6 +132,16 @@ test('Express authenticates and safely serves the Frontweb and managed files', a
     desktopEnvironment: 'XFCE',
     launcher: async (desktopFile) => {
       launchedApplication = desktopFile;
+    },
+    localAssistant: {
+      scanNetwork: async (target) => `Inventario local de prueba: ${target || 'red privada detectada'}`,
+      getSystemInfo: () => ({
+        sistema: { distribucion: 'Linux de prueba', kernel: '6.1' },
+        cpu: { modelo: 'CPU de prueba', hilos: 4, arquitectura: 'x64' },
+        memoria: { libreMb: 1024, totalMb: 8192 }
+      }),
+      getSystemState: () => ({ memoriaDisponibleMb: 2048, cargaPorHilo: 0.25, ocupado: false }),
+      getDiskInfo: async () => ({ freeBytes: 40 * 1024 ** 3, totalBytes: 80 * 1024 ** 3 })
     },
     maintenance: {
       schedule: false,
@@ -226,6 +236,14 @@ test('Express authenticates and safely serves the Frontweb and managed files', a
   const homepage = await request(baseUrl);
   assert.equal(homepage.status, 200);
   assert.match(await homepage.text(), /Hola, soy tu IA/);
+  const helpPage = await request(`${baseUrl}/frontweb/ayuda.html`);
+  assert.equal(helpPage.status, 200);
+  const helpHtml = await helpPage.text();
+  assert.match(helpHtml, /Cómo pedir ayuda a Lalo/);
+  assert.match(helpHtml, /apt list --upgradable/);
+  assert.match(helpHtml, /ejecutarBash/);
+  assert.match(helpHtml, /No ejecutes instrucciones copiadas a ciegas/);
+  assert.match(helpHtml, /Mantenimiento/);
   const portalPage = await request(`${baseUrl}/frontweb/portal.html`);
   assert.equal(portalPage.status, 200);
   const portalHtml = await portalPage.text();
@@ -242,7 +260,75 @@ test('Express authenticates and safely serves the Frontweb and managed files', a
   const frontPageHtml = await frontPage.text();
   assert.doesNotMatch(frontPageHtml, /ACCIONES DISPONIBLES|Centro de control|Ajuste de velocidad/);
   assert.match(frontPageHtml, /Hola, soy tu IA/);
+  assert.match(frontPageHtml, /name="assistant-mode" value="local" checked/);
+  assert.match(frontPageHtml, /name="assistant-mode" value="internet"/);
+  assert.match(frontPageHtml, /id="assistant-conversation"/);
+  assert.match(frontPageHtml, /data-assistant-query="escanear hardware"/);
   assert.match(frontPageHtml, /portal\.html/);
+  const localHardwareResponse = await request(`${baseUrl}/api/ai/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: 'escanear hardware', mode: 'local' })
+  });
+  assert.equal(localHardwareResponse.status, 200);
+  const localHardware = await localHardwareResponse.json();
+  assert.equal(localHardware.mode, 'local-command');
+  assert.match(localHardware.response, /Estado local del equipo/);
+  const legacyLocalHardwareResponse = await request(
+    `${baseUrl}/api/ai/query?q=${encodeURIComponent('escanear hardware')}`
+  );
+  assert.equal(legacyLocalHardwareResponse.status, 200);
+  const legacyLocalHardware = await legacyLocalHardwareResponse.json();
+  assert.equal(legacyLocalHardware.mode, 'local-command');
+  assert.match(legacyLocalHardware.response, /Estado local del equipo/);
+  const internetModeHardwareResponse = await request(`${baseUrl}/api/ai/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: 'escanear hardware', mode: 'internet' })
+  });
+  assert.equal(internetModeHardwareResponse.status, 200);
+  assert.equal((await internetModeHardwareResponse.json()).mode, 'local-command');
+  const localNetworkResponse = await request(`${baseUrl}/api/ai/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: 'escanear red', mode: 'local' })
+  });
+  assert.equal(localNetworkResponse.status, 200);
+  const localNetwork = await localNetworkResponse.json();
+  assert.equal(localNetwork.mode, 'local-command');
+  assert.match(localNetwork.response, /Inventario local de prueba/);
+  const internetModeNetworkResponse = await request(`${baseUrl}/api/ai/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: 'escanear red', mode: 'internet' })
+  });
+  assert.equal(internetModeNetworkResponse.status, 200);
+  assert.equal((await internetModeNetworkResponse.json()).mode, 'local-command');
+  const resourcesResponse = await request(`${baseUrl}/api/ai/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: 'obtener memoria, obtener disco', mode: 'local' })
+  });
+  assert.equal(resourcesResponse.status, 200);
+  const resources = await resourcesResponse.json();
+  assert.equal(resources.mode, 'local-command');
+  assert.match(resources.response, /Memoria disponible: 2048 MB de 8192 MB/);
+  assert.match(resources.response, /40 GB libres de 80 GB \(50% usado\)/);
+  const localProcessesResponse = await request(`${baseUrl}/api/ai/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: 'mostrar procesos', mode: 'local' })
+  });
+  assert.equal(localProcessesResponse.status, 200);
+  const localProcesses = await localProcessesResponse.json();
+  assert.equal(localProcesses.mode, 'local-command');
+  assert.match(localProcesses.response, /Procesos activos \(vista local\)/);
+  const invalidAssistantMode = await request(`${baseUrl}/api/ai/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: 'hola', mode: 'automatic' })
+  });
+  assert.equal(invalidAssistantMode.status, 400);
   const applicationsResponse = await request(`${baseUrl}/api/apps`);
   const applications = await applicationsResponse.json();
   assert.deepEqual(applications, [{

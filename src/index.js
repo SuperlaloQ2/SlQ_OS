@@ -1,12 +1,12 @@
 const express = require('express');
 const path = require('path');
 const { getApplicationEntries, launchApplication } = require('./applicationManager');
-const { processNaturalQuery } = require('./aiAssistant');
 const notifier = require('./laloFriendlyNotifier');
 const { createScriptLibraryRouter } = require('./web/scriptLibrary');
 const { createLinkManager } = require('./web/linkManager');
 const { createPortalManager } = require('./web/portalManager');
 const { createMaintenanceManager } = require('./web/maintenanceManager');
+const { createAssistantRouter } = require('./assistantRouter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -18,6 +18,7 @@ app.use(require('./staticGuard'));
 app.use(createScriptLibraryRouter(root));
 app.use(createLinkManager(root).router);
 app.use(createPortalManager(root));
+app.use(createAssistantRouter());
 app.use(createMaintenanceManager(root, {
   getApplications: async () => getApplicationEntries()
 }).router);
@@ -38,33 +39,6 @@ app.post('/api/optimizar', (_req, res) => {
 });
 
 // Endpoint principal de la IA de Lalo
-app.post('/api/ai/query', (req, res) => {
-  const origin = req.get('Origin');
-  if (!origin || origin !== `${req.protocol}://${req.get('host')}`) {
-    return res.status(403).json({ error: 'La consulta debe originarse en SlQ-OS.' });
-  }
-  const query = typeof req.body?.q === 'string' ? req.body.q.trim() : '';
-  if (!query) {
-    return res.status(400).json({ error: 'Escribe una consulta para Lalo.' });
-  }
-  if (query.length > 1000) {
-    return res.status(413).json({ error: 'La consulta supera el límite de 1000 caracteres.' });
-  }
-  processNaturalQuery(query, (answer) => {
-    res.json({ response: answer });
-  });
-});
-
-app.get('/api/ai/query', (req, res) => {
-  const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-  if (!query) {
-    return res.json({ response: "¿Qué deseas hacer?" });
-  }
-  processNaturalQuery(query, (answer) => {
-    res.json({ response: answer });
-  });
-});
-
 // Endpoint de aplicaciones
 app.get('/api/apps', async (req, res) => {
   try {

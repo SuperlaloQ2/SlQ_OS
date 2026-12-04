@@ -30,21 +30,25 @@
       <img class="hero-brand" src="/frontweb/assets/lalo-logo.svg" alt="Lalo, la IA de SlQ-OS">
       <p class="eyebrow">TU IA DE SlQ-OS</p>
       <h1>Hola, soy tu IA <span>Lalo</span></h1>
-      <p class="hero-copy">Pregúntame lo que quieras, pídeme abrir una aplicación o personaliza tu portal web local. También puedo ayudarte sin internet.</p>
+      <p class="hero-copy">Elige si quieres conversar con Lalo solo en este equipo o permitir consultas por Internet. Los comandos de hardware y procesos siempre se ejecutan localmente.</p>
       <form id="assistant-form" class="search">
         <span aria-hidden="true">✦</span>
         <label class="visually-hidden" for="lalo-input">Consulta para Lalo</label>
         <input id="lalo-input" type="text" placeholder="Pregúntale algo a Lalo..." autocomplete="off" required>
         <button id="lalo-send-btn" class="action-button" type="submit">Enviar</button>
       </form>
-      <p id="assistant-status" class="status-message" role="status" aria-live="polite"></p>
-      <div id="lalo-response-output" class="ai-identity" role="status" aria-live="polite" hidden>
-        <img src="/frontweb/assets/lalo-logo.svg" alt="" aria-hidden="true">
-        <div>
-          <p class="eyebrow">RESPUESTA DE LALO</p>
-          <p id="assistant-response"></p>
-        </div>
+      <fieldset class="assistant-mode" aria-describedby="assistant-mode-help">
+        <legend>Modo de consulta</legend>
+        <label><input type="radio" name="assistant-mode" value="local" checked> Solo local</label>
+        <label><input type="radio" name="assistant-mode" value="internet"> Permitir Internet</label>
+      </fieldset>
+      <p id="assistant-mode-help" class="assistant-mode-help">Solo local no envía la consulta a servicios de Internet. Las preguntas abiertas requieren Ollama; los comandos de estado se responden directamente.</p>
+      <div class="assistant-shortcuts" aria-label="Consultas locales rápidas">
+        <button type="button" class="secondary-button" data-assistant-query="escanear hardware">Estado del equipo</button>
+        <button type="button" class="secondary-button" data-assistant-query="mostrar procesos">Procesos activos</button>
       </div>
+      <p id="assistant-status" class="status-message" role="status" aria-live="polite"></p>
+      <div id="assistant-conversation" class="assistant-conversation" aria-label="Conversación con Lalo" aria-live="polite" hidden></div>
     </section>
 
   </main>

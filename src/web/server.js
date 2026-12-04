@@ -9,6 +9,7 @@ const { createProjectManager } = require('./projectManager');
 const { createLinkManager } = require('./linkManager');
 const { createPortalManager } = require('./portalManager');
 const { createMaintenanceManager } = require('./maintenanceManager');
+const { createAssistantRouter } = require('../assistantRouter');
 
 const assetDirectories = ['imagenes', 'videos', 'documentos', 'proyectos'];
 const linkPages = {
@@ -235,6 +236,8 @@ function createWebServer(rootDirectory = process.cwd(), options = {}) {
   });
   app.use(options.authMiddleware || createWebAuthMiddleware(credentials));
 
+  app.use(express.json({ limit: '16kb' }));
+  app.use(createAssistantRouter({ localAssistant: options.localAssistant }));
   app.get('/favicon.ico', (_request, response) => {
     response.status(204).end();
   });

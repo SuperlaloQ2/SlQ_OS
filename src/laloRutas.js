@@ -1,9 +1,5 @@
-const express = require('express');
-const { processNaturalQuery } = require('./aiAssistant');
 const notifier = require('./laloFriendlyNotifier');
 const { infoSistema } = require('./infoSistema');
-
-const json = express.json({ limit: '16kb' });
 
 module.exports = function montarLalo(app) {
   app.get('/api/estado', (_req, res) => {
@@ -19,10 +15,4 @@ module.exports = function montarLalo(app) {
     res.json(notifier.obtenerRespuestaAmigable('RAM_PURGE'));
   });
 
-  app.post('/api/ai/query', json, (req, res) => {
-    const consulta = typeof req.body?.q === 'string' ? req.body.q.trim() : '';
-    if (!consulta) return res.status(400).json({ error: 'Escribe una consulta para Lalo.' });
-    if (consulta.length > 1000) return res.status(413).json({ error: 'La consulta supera el límite de 1000 caracteres.' });
-    processNaturalQuery(consulta, (respuesta) => res.json({ response: respuesta }));
-  });
 };
