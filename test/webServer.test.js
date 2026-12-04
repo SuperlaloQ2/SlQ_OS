@@ -65,6 +65,11 @@ test('Express authenticates and safely serves the Frontweb and managed files', a
   fs.writeFileSync(path.join(root, 'documentos', 'unsafe.html'), '<script>alert(1)</script>');
   fs.writeFileSync(path.join(root, 'proyectos', 'demo', 'index.html'), '<h1>Demo</h1>');
   fs.writeFileSync(path.join(root, 'programa.slq'), 'imprimir "ok"');
+  fs.mkdirSync(path.join(root, 'slq-dialecto-repo', 'piezas'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'slq-dialecto-repo', 'examples'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'slq-dialecto-repo', 'piezas', 'diagnostico.slq'), 'imprimir "diagnostico"');
+  fs.writeFileSync(path.join(root, 'slq-dialecto-repo', 'examples', 'inicio.slq'), 'imprimir "inicio"');
+  fs.writeFileSync(path.join(root, 'slq-dialecto-repo', 'piezas', 'oculto.txt'), 'no listar');
   fs.writeFileSync(path.join(root, 'credentials.json'), '{"secret":true}');
 
   const salt = crypto.randomBytes(16);
@@ -377,6 +382,27 @@ test('Express authenticates and safely serves the Frontweb and managed files', a
   });
   assert.equal(runScript.status, 200);
   assert.match((await runScript.json()).output, /ok/);
+
+  const rootScriptsResponse = await request(`${baseUrl}/api/manage/scripts`);
+  assert.equal(rootScriptsResponse.status, 200);
+  assert.deepEqual((await rootScriptsResponse.json()).map(({ name }) => name), ['programa.slq']);
+  const libraryScriptsResponse = await request(`${baseUrl}/api/manage/library-scripts`);
+  assert.equal(libraryScriptsResponse.status, 200);
+  assert.deepEqual((await libraryScriptsResponse.json()).map(({ name }) => name), [
+    'examples/inicio.slq',
+    'piezas/diagnostico.slq'
+  ]);
+  const librarySource = await request(
+    `${baseUrl}/api/manage/library-scripts/content?path=${encodeURIComponent('piezas/diagnostico.slq')}`
+  );
+  assert.equal(librarySource.status, 200);
+  assert.equal((await librarySource.json()).content, 'imprimir "diagnostico"');
+  assert.equal((await request(
+    `${baseUrl}/api/manage/library-scripts/content?path=${encodeURIComponent('../programa.slq')}`
+  )).status, 400);
+  assert.equal((await request(
+    `${baseUrl}/api/manage/library-scripts/content?path=${encodeURIComponent('piezas/../../programa.slq')}`
+  )).status, 400);
 
   const rejectedRun = await request(`${baseUrl}/api/manage/run-script`, {
     method: 'POST',

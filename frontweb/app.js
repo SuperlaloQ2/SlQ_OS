@@ -14,6 +14,11 @@ const linkPage = document.querySelector('[data-links-category]');
 const homeGrid = document.querySelector('#category-grid');
 const searchInput = document.querySelector('#search');
 const fileGrid = document.querySelector('#file-grid');
+const scriptCategoryMenu = document.querySelector('#script-category-menu');
+const scriptListing = document.querySelector('#script-listing');
+const scriptBackButton = document.querySelector('#script-back');
+const scriptCategoryTitle = document.querySelector('#script-category-title');
+const scriptCategoryPath = document.querySelector('#script-category-path');
 const statusMessage = document.querySelector('#status-message');
 const emptyState = document.querySelector('#empty-state');
 const breadcrumbs = document.querySelector('#manager-breadcrumbs');
@@ -27,6 +32,8 @@ let catalog = {};
 let currentPath = new URLSearchParams(location.search).get('path') || '';
 let currentEntries = [];
 let pendingProjectInspection = null;
+let scriptCatalog = [];
+let activeScriptCategory = null;
 
 function formatSize(size) {
   if (size < 1024) return `${size} B`;
@@ -677,12 +684,7 @@ function setUpProjectApproval() {
   });
 }
 
-async function renderScripts() {
-  const scripts = await apiRequest('/api/manage/scripts');
-  fileGrid.replaceChildren();
-  const query = searchInput.value.trim().toLocaleLowerCase();
-  const visibleScripts = scripts.filter((script) => script.name.toLocaleLowerCase().includes(query));
-  for (const script of visibleScripts) {
+function createScriptCard(script, runnable) {
     const card = document.createElement('article');
     card.className = 'file-card';
     const preview = document.createElement('div');
@@ -692,67 +694,185 @@ async function renderScripts() {
     info.className = 'file-info';
     const name = document.createElement('span');
     name.className = 'file-name';
-    name.textContent = script.name;
+    name.textContent = script.name.split('/').pop();
     const size = document.createElement('span');
     size.className = 'file-meta';
-    size.textContent = formatSize(script.size);
+    size.textContent = `${script.categoryPath} · ${formatSize(script.size)}`;
     info.append(name, size);
     const actions = document.createElement('div');
     actions.className = 'file-actions';
-    const openLink = document.createElement('a');
-    openLink.className = 'file-button';
-    openLink.textContent = 'Abrir';
-    openLink.href = `/${encodeURIComponent(script.name)}`;
-    openLink.target = '_blank';
-    openLink.rel = 'noopener';
-    actions.append(openLink);
-    const runButton = document.createElement('button');
-    runButton.type = 'button';
-    runButton.className = 'file-button run-button';
-    runButton.textContent = 'Ejecutar';
-    runButton.addEventListener('click', async () => {
-      const confirmed = window.confirm(`¿Ejecutar ${script.name}?\n\nLos scripts SlQ pueden ejecutar comandos del sistema y modificar archivos.`);
-      if (!confirmed) return;
-      runButton.disabled = true;
-      statusMessage.textContent = `Ejecutando ${script.name}…`;
-      try {
-        const result = await apiRequest('/api/manage/run-script', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: script.name })
-        });
-        showDialog(`Salida de ${script.name}`, result.output || 'El script terminó sin salida.');
-        statusMessage.textContent = `${script.name} finalizado.`;
-      } catch (error) {
-        showDialog('No se pudo ejecutar el script', error.message);
-        statusMessage.textContent = error.message;
-      } finally {
-        runButton.disabled = false;
-      }
-    });
-    actions.append(runButton);
+    if (runnable) {
+      const openLink = document.createElement('a');
+      openLink.className = 'file-button';
+      openLink.textContent = 'Abrir';
+      openLink.href = `/${encodeURIComponent(script.name)}`;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener';
+      actions.append(openLink);
+      const runButton = document.createElement('button');
+      runButton.type = 'button';
+      runButton.className = 'file-button run-button';
+      runButton.textContent = 'Ejecutar';
+      runButton.addEventListener('click', async () => {
+        const confirmed = window.confirm(`¿Ejecutar ${script.name}?\n\nLos scripts SlQ pueden ejecutar comandos del sistema y modificar archivos.`);
+        if (!confirmed) return;
+        runButton.disabled = true;
+        statusMessage.textContent = `Ejecutando ${script.name}…`;
+        try {
+          const result = await apiRequest('/api/manage/run-script', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: script.name })
+          });
+          showDialog(`Salida de ${script.name}`, result.output || 'El script terminó sin salida.');
+          statusMessage.textContent = `${script.name} finalizado.`;
+        } catch (error) {
+          showDialog('No se pudo ejecutar el script', error.message);
+          statusMessage.textContent = error.message;
+        } finally {
+          runButton.disabled = false;
+        }
+      });
+      actions.append(runButton);
+    } else {
+      const previewButton = document.createElement('button');
+      previewButton.type = 'button';
+      previewButton.className = 'file-button';
+      previewButton.textContent = 'Ver código';
+      previewButton.addEventListener('click', async () => {
+        previewButton.disabled = true;
+        try {
+          const { content } = await apiRequest(
+            `/api/manage/library-scripts/content?${new URLSearchParams({ path: script.name })}`
+          );
+          showDialog(script.name, content);
+        } catch (error) {
+          showDialog('No se pudo consultar el script', error.message);
+        } finally {
+          previewButton.disabled = false;
+        }
+      });
+      actions.append(previewButton);
+    }
     card.append(preview, info, actions);
-    fileGrid.append(card);
+    return card;
+}
+
+function renderScriptCategories() {
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  scriptCategoryMenu.replaceChildren();
+  scriptCategoryMenu.hidden = false;
+  scriptListing.hidden = true;
+  emptyState.hidden = true;
+  const categories = [
+    { id: 'root', title: 'Raíz del sistema', path: '/', description: 'Scripts SlQ disponibles en la carpeta principal', icon: '⌂' },
+    { id: 'piezas', title: 'Piezas', path: '/slq-dialecto-repo/piezas/', description: 'Componentes y utilidades de la biblioteca SlQ', icon: '▦' },
+    { id: 'examples', title: 'Ejemplos', path: '/slq-dialecto-repo/examples/', description: 'Ejemplos de uso del dialecto SlQ', icon: '◇' }
+  ];
+  const matchingCategories = categories.filter((category) => {
+    const scripts = scriptCatalog.filter((script) => script.category === category.id);
+    return category.title.toLocaleLowerCase().includes(query) ||
+      category.path.toLocaleLowerCase().includes(query) ||
+      scripts.some((script) => script.name.toLocaleLowerCase().includes(query));
+  });
+  for (const category of matchingCategories) {
+    const scripts = scriptCatalog.filter((script) => script.category === category.id);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'category-card script-category-card';
+    const icon = document.createElement('span');
+    icon.className = 'category-icon';
+    icon.textContent = category.icon;
+    const title = document.createElement('h2');
+    title.textContent = category.title;
+    const description = document.createElement('p');
+    description.textContent = category.description;
+    const path = document.createElement('span');
+    path.className = 'script-folder-path';
+    path.textContent = category.path;
+    const count = document.createElement('span');
+    count.className = 'category-count';
+    count.textContent = `${scripts.length} script${scripts.length === 1 ? '' : 's'}`;
+    card.append(icon, title, description, path, count);
+    card.addEventListener('click', () => {
+      activeScriptCategory = category.id;
+      renderScripts();
+    });
+    scriptCategoryMenu.append(card);
   }
-  emptyState.hidden = visibleScripts.length > 0;
-  fileGrid.hidden = false;
-  emptyState.textContent = query ? 'No hay scripts que coincidan con la búsqueda.' : 'No hay scripts .slq disponibles en la raíz.';
-  statusMessage.textContent = `${visibleScripts.length} script${visibleScripts.length === 1 ? '' : 's'} disponible${visibleScripts.length === 1 ? '' : 's'}.`;
+  const count = matchingCategories.reduce((total, category) =>
+    total + scriptCatalog.filter((script) => script.category === category.id).length, 0
+  );
+  emptyState.textContent = query && matchingCategories.length === 0
+    ? 'No hay categorías ni scripts que coincidan con la búsqueda.'
+    : 'No hay scripts disponibles en estas categorías.';
+  emptyState.hidden = matchingCategories.length > 0;
+  statusMessage.textContent = `${matchingCategories.length} categoría${matchingCategories.length === 1 ? '' : 's'} · ${count} script${count === 1 ? '' : 's'}`;
+}
+
+function renderScripts() {
+  if (!activeScriptCategory) {
+    renderScriptCategories();
+    return;
+  }
+  const category = {
+    root: { title: 'Raíz del sistema', path: '/' },
+    piezas: { title: 'Piezas', path: '/slq-dialecto-repo/piezas/' },
+    examples: { title: 'Ejemplos', path: '/slq-dialecto-repo/examples/' }
+  }[activeScriptCategory];
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  const scripts = scriptCatalog.filter((script) =>
+    script.category === activeScriptCategory && script.name.toLocaleLowerCase().includes(query)
+  );
+  scriptCategoryMenu.hidden = true;
+  scriptListing.hidden = false;
+  scriptCategoryTitle.textContent = category.title;
+  scriptCategoryPath.textContent = category.path;
+  fileGrid.replaceChildren();
+  for (const script of scripts) {
+    fileGrid.append(createScriptCard(script, activeScriptCategory === 'root'));
+  }
+  emptyState.textContent = query
+    ? 'No hay scripts que coincidan con la búsqueda en esta categoría.'
+    : 'Esta carpeta todavía no contiene scripts .slq.';
+  emptyState.hidden = scripts.length > 0;
+  statusMessage.textContent = `${scripts.length} script${scripts.length === 1 ? '' : 's'} en ${category.title}.`;
+}
+
+async function loadScriptsCatalog() {
+  const [rootScripts, libraryScripts] = await Promise.all([
+    apiRequest('/api/manage/scripts'),
+    apiRequest('/api/manage/library-scripts')
+  ]);
+  scriptCatalog = [
+    ...rootScripts.map((script) => ({ ...script, category: 'root', categoryPath: '/' })),
+    ...libraryScripts.map((script) => ({
+      ...script,
+      category: script.category,
+      categoryPath: `/slq-dialecto-repo/${script.category}/`
+    }))
+  ];
+  renderScripts();
 }
 
 async function loadData() {
   try {
+    if (page?.dataset.category === 'scripts') {
+      scriptBackButton.addEventListener('click', () => {
+        activeScriptCategory = null;
+        renderScripts();
+      });
+      await loadScriptsCatalog();
+      searchInput.addEventListener('input', renderScripts);
+      return;
+    }
+
     catalog = await apiRequest('/api/files', { headers: { Accept: 'application/json' } });
     if (homeGrid) {
       statusMessage.textContent = 'Elige una categoría para ver y administrar su contenido.';
       renderHome();
     } else if (linkPage) {
       setUpLinksPage();
-    } else if (page?.dataset.category === 'scripts') {
-      await renderScripts();
-      searchInput.addEventListener('input', () => renderScripts().catch((error) => {
-        statusMessage.textContent = error.message;
-      }));
     } else if (page && fileGrid && searchInput && statusMessage && emptyState) {
       setUpFileManager();
       if (page.dataset.category === 'proyectos') setUpProjectApproval();

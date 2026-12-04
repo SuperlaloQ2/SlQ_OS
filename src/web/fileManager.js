@@ -7,6 +7,7 @@ const { pipeline } = require('stream/promises');
 const multer = require('multer');
 const express = require('express');
 const { runSlQScript } = require('../scriptRunner');
+const { createScriptLibraryRouter } = require('./scriptLibrary');
 
 const categories = new Set(['imagenes', 'videos', 'documentos', 'proyectos']);
 const MAX_FOLDER_UPLOAD_BYTES = 50 * 1024 * 1024;
@@ -223,6 +224,7 @@ async function listDirectory(root, category, relativePath) {
 function createFileManagerRouter(rootDirectory) {
   const root = path.resolve(rootDirectory);
   const router = express.Router();
+  router.use(createScriptLibraryRouter(root));
 
   router.get('/api/manage/files', async (request, response) => {
     try {
@@ -503,22 +505,6 @@ function createFileManagerRouter(rootDirectory) {
         throw Object.assign(new Error('Tipo de archivo no permitido.'), { status: 400 });
       }
       response.status(204).end();
-    } catch (error) {
-      sendError(response, error);
-    }
-  });
-
-  router.get('/api/manage/scripts', async (_request, response) => {
-    try {
-      const entries = await fs.promises.readdir(root, { withFileTypes: true });
-      const scripts = await Promise.all(entries
-        .filter((entry) => entry.isFile() && !entry.name.startsWith('.') && entry.name.toLowerCase().endsWith('.slq'))
-        .map(async (entry) => {
-          const stats = await fs.promises.lstat(path.join(root, entry.name));
-          if (stats.isSymbolicLink()) return null;
-          return { name: entry.name, size: stats.size, modifiedAt: stats.mtime.toISOString() };
-        }));
-      response.set('Cache-Control', 'no-store').json(scripts.filter(Boolean));
     } catch (error) {
       sendError(response, error);
     }

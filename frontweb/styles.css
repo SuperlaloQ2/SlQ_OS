@@ -162,6 +162,19 @@ kbd { padding: 3px 7px; border: 1px solid var(--line); border-radius: 5px; font-
 .category-nav a:hover, .category-nav a:focus-visible { border-color: rgba(139, 124, 255, 0.6); background: rgba(139, 124, 255, 0.1); color: #e8e4ff; }
 
 .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; padding: 0 0 72px; }
+.script-category-menu { padding-bottom: 28px; }
+.script-category-menu[hidden] { display: none; }
+.script-category-card {
+  width: 100%;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.script-folder-path { display: block; margin-top: 12px; color: #a8a0ff; font: 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.script-listing-heading { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+.script-listing-heading h2 { margin: 0 0 4px; font-size: 19px; }
+.script-listing-heading .file-meta { margin: 0; }
 .category-card {
   position: relative;
   min-height: 190px;

@@ -28,7 +28,7 @@
     <section class="page-heading">
       <p class="eyebrow">SISTEMA SlQ</p>
       <h1>Scripts SlQ</h1>
-      <p class="hero-copy">Consulta y descarga los programas SlQ disponibles en la raíz del sistema.</p>
+      <p class="hero-copy">Explora los scripts del sistema y la biblioteca SlQ. Puedes consultar el código de la biblioteca antes de usarlo.</p>
       <label class="search">
         <span aria-hidden="true">⌕</span>
         <span class="visually-hidden">Buscar scripts SlQ</span>
@@ -37,16 +37,26 @@
       </label>
       <p id="status-message" class="status-message" role="status">Cargando scripts…</p>
     </section>
-    <section id="file-grid" class="file-grid category-files" aria-label="Scripts SlQ disponibles"></section>
+    <section id="script-category-menu" class="category-grid script-category-menu" aria-label="Categorías de scripts"></section>
+    <section id="script-listing" hidden>
+      <div class="script-listing-heading">
+        <button id="script-back" class="file-button secondary-button" type="button">← Catálogo</button>
+        <div>
+          <h2 id="script-category-title"></h2>
+          <p id="script-category-path" class="file-meta"></p>
+        </div>
+      </div>
+      <section id="file-grid" class="file-grid category-files" aria-label="Scripts SlQ disponibles"></section>
+    </section>
     <p id="empty-state" class="empty-state" hidden></p>
-    <p class="manager-note warning-note">Los scripts SlQ pueden ejecutar comandos del sistema. Ejecuta solo programas de confianza; cada ejecución requiere confirmación.</p>
+    <p class="manager-note warning-note">Los scripts SlQ pueden ejecutar comandos del sistema. Revisa el código antes de ejecutarlo. Los scripts de la biblioteca solo se previsualizan aquí; los scripts de la raíz conservan su ejecución con confirmación.</p>
     <dialog id="action-dialog" class="action-dialog">
       <form method="dialog"><button class="dialog-close" aria-label="Cerrar">×</button></form>
       <h2 id="dialog-title">Resultado</h2>
       <pre id="dialog-content"></pre>
     </dialog>
   </main>
-  <footer class="site-footer"><span>SlQ-OS Frontweb</span><span>Los scripts se descargan como archivos de texto.</span></footer>
+  <footer class="site-footer"><span>SlQ-OS Frontweb</span><span>Explora cada carpeta y revisa el código antes de usarlo.</span></footer>
   
 </body>
 </html>

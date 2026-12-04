@@ -4,6 +4,7 @@ const { getApplicationEntries, launchApplication } = require('./applicationManag
 const { processNaturalQuery } = require('./aiAssistant');
 const notifier = require('./laloFriendlyNotifier');
 const webBuilder = require('./slqWebBuilder');
+const { createScriptLibraryRouter } = require('./web/scriptLibrary');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -11,6 +12,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(require('./localOnly'));
 app.use(require('./staticGuard'));
+app.use(createScriptLibraryRouter(path.resolve(__dirname, '..')));
 app.use(express.static(path.join(__dirname, 'web')));
 app.use('/frontweb', express.static(path.join(__dirname, '../frontweb'), { extensions: ['html'] }));
 app.use(express.static(path.join(__dirname, '../frontweb'), { extensions: ['html'] }));
