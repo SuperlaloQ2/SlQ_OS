@@ -1,9 +1,8 @@
 recuerdo "noip_publicar_web_slq"
-descripcion "Sincroniza IP publica y local con No-IP (ej. slq.sytes.net) para mostrar la web de SlQ OS"
-etiquetas [noip, dns, dominio, sytes, publicar, web, ip_publica, puerto80]
+descripcion "Consulta DNS e IP de No-IP y revisa servicios locales; no publica ni actualiza el dominio"
+etiquetas [noip, dns, dominio, sytes, web, ip_publica, estado]
 
 usar "08_localhost_puerto80_check.slq" como web_local
-usar "09_router_upnp_puerto80.slq" como router_nat
 
 @sh -> red_y_noip {
   HOST_NOIP="${SLQ_NOIP_HOST:-slq.sytes.net}"
@@ -32,8 +31,7 @@ usar "09_router_upnp_puerto80.slq" como router_nat
   return {
     ...info,
     dnsSincronizado: dnsCoincide,
-    puerto80Listo: Boolean(ctx.web_local && ctx.web_local.sugerencia_puerto80 && ctx.web_local.sugerencia_puerto80.puerto80Activo),
-    routerInfo: ctx.router_nat ? ctx.router_nat.upnp_resultado : ''
+    puerto80Listo: Boolean(ctx.web_local && ctx.web_local.sugerencia_puerto80 && ctx.web_local.sugerencia_puerto80.puerto80Activo)
   };
 }
 

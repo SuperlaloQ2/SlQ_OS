@@ -68,3 +68,21 @@ licencias y avisos, incluidas las del modelo que se decida incorporar.
 Ollama y los modelos no se consideran automáticamente incluidos al clonar el
 repositorio. El runtime y los pesos de un modelo pueden requerir descarga,
 espacio, revisión de licencia y configuración por separado.
+
+## Dialecto y scripts SlQ
+
+La biblioteca independiente del dialecto `.slq`, con parser, ejecutor,
+diccionario y piezas operativas, está en
+[`slq-dialecto-repo/`](slq-dialecto-repo/README.md). Por ahora no está conectada
+al intérprete de la aplicación principal (`src/slqParser.js`); se ejecuta por
+su CLI propia. Sus pruebas aisladas se ejecutan con:
+
+```bash
+npm --prefix slq-dialecto-repo test
+```
+
+Los scripts `.slq` pueden ejecutar comandos del sistema y código V8; usa
+únicamente scripts que entiendas y en los que confíes.
+La biblioteca muestra advertencias antes de ejecutar runtimes de sistema; esto
+no es una confirmación obligatoria ni un aislamiento de seguridad. Consulta las advertencias de
+[`slq-dialecto-repo/`](slq-dialecto-repo/README.md) antes de habilitarlos.

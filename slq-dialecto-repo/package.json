@@ -3,11 +3,14 @@
   "version": "0.2.0",
   "description": "Dialecto nativo .slq, diccionario de piezas y memoria viva para SlQ OS y Lalo sobre V8 (Node.js) y Linux",
   "main": "src/index.js",
+  "engines": {
+    "node": ">=18"
+  },
   "bin": {
     "slq": "./bin/slq"
   },
   "scripts": {
-    "test": "node ./bin/slq ./examples/prueba_rapida.slq",
+    "test": "node --test",
     "help": "node ./bin/slq help",
     "diccionario": "node ./bin/slq diccionario"
   },

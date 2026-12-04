@@ -13,8 +13,10 @@ const defaultDirs = [
   path.join(repoRoot, 'piezas'),
   path.join(repoRoot, 'examples')
 ];
+const memoryFile = process.env.SLQ_MEMORY_FILE || path.join(repoRoot, 'memory', 'lalo_recuerdos.json');
 
-const cmd = process.argv[2];
+const args = process.argv.slice(2);
+const cmd = args[0];
 
 function printHelp() {
   const helpPath = path.join(repoRoot, 'HELP.md');
@@ -37,7 +39,7 @@ if (cmd === 'diccionario') {
 }
 
 if (cmd === 'buscar') {
-  const query = process.argv.slice(3).join(' ');
+  const query = args.slice(1).join(' ');
   if (!query) {
     console.error('Ejemplo: slq buscar "se me apago la red"');
     process.exit(1);
@@ -46,7 +48,7 @@ if (cmd === 'buscar') {
   process.exit(0);
 }
 
-executeSlqFile(path.resolve(process.cwd(), cmd))
+executeSlqFile(path.resolve(process.cwd(), cmd), { memoryFile })
   .then((res) => {
     console.log(JSON.stringify({ meta: res.meta, ctx: res.ctx }, null, 2));
   })

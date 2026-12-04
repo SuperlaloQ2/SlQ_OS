@@ -1,15 +1,11 @@
 recuerdo "router_puerto80_upnp"
-descripcion "Verifica o abre el puerto 80 hacia esta maquina en el router mediante UPnP"
-etiquetas [router, puerto80, nat, upnp, red, publicar]
+descripcion "Pieza UPnP desactivada; no cambia el router ni abre puertos"
+etiquetas [router, puerto80, nat, upnp, red, desactivado]
 
 @sh -> upnp_resultado {
   IP_LOCAL=$(hostname -I | awk '{print $1}')
   GW=$(ip route | awk '/default/ {print $3; exit}')
-  if command -v upnpc >/dev/null 2>&1; then
-    upnpc -a "$IP_LOCAL" 80 80 TCP 2>&1 | tail -n 8
-  else
-    echo "UPNPC_NO_INSTALADO|IP_LOCAL=$IP_LOCAL|ROUTER=$GW|NOTA=Instala miniupnpc (sudo apt install miniupnpc) o abre TCP 80 -> $IP_LOCAL en http://$GW"
-  fi
+  echo "UPNP_DESACTIVADO|IP_LOCAL=${IP_LOCAL:-DESCONOCIDA}|ROUTER=${GW:-DESCONOCIDO}|NOTA=No se modifico el router ni se abrieron puertos."
 }
 
 recordar "ultimo_upnp_puerto80" <- ctx.upnp_resultado

@@ -11,6 +11,32 @@ const path = require('path');
 const vm = require('vm');
 const { execFileSync, execSync } = require('child_process');
 
+const RUNTIME_WARNINGS = {
+  sh: '@sh ejecuta comandos Bash con los permisos de SlQ; puede leer o cambiar archivos, procesos y red.',
+  v8: '@v8 ejecuta JavaScript con acceso a process y Node.js; no es un sandbox.',
+  py: '@py ejecuta código Python en el sistema con los permisos de SlQ.',
+  cpp: '@cpp compila y ejecuta código nativo con los permisos de SlQ.',
+  java: '@java compila y ejecuta código Java con los permisos de SlQ.'
+};
+
+function warnBeforeRuntime(node, options) {
+  const warning = RUNTIME_WARNINGS[node.runtime];
+  if (!warning) return;
+
+  const preview = node.code.trim().replace(/\s+/g, ' ').slice(0, 240);
+  const suffix = node.code.trim().length > 240 ? '…' : '';
+  const message = [
+    `Advertencia SlQ, línea ${node.line || '?'}: ${warning}`,
+    `Código a ejecutar: ${preview}${suffix}`,
+    'La advertencia no analiza todos los efectos posibles.'
+  ].join(' ');
+  if (typeof options.onWarning === 'function') {
+    options.onWarning(message, node);
+  } else {
+    console.warn(message);
+  }
+}
+
 function getByPath(obj, dotPath) {
   return dotPath.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
 }
@@ -44,6 +70,18 @@ function saveMemoryStore(memoryFile, store) {
   fs.writeFileSync(memoryFile, JSON.stringify(store, null, 2), 'utf8');
 }
 
+function getCommandOptions(options) {
+  const timeout = options.commandTimeoutMs ?? 30000;
+  const maxBuffer = options.maxBufferBytes ?? 1024 * 1024;
+  if (!Number.isInteger(timeout) || timeout < 1) {
+    throw new TypeError('commandTimeoutMs debe ser un entero positivo.');
+  }
+  if (!Number.isInteger(maxBuffer) || maxBuffer < 1) {
+    throw new TypeError('maxBufferBytes debe ser un entero positivo.');
+  }
+  return { timeout, maxBuffer };
+}
+
 function runV8Block(code, ctx) {
   const sandbox = {
     ctx,
@@ -73,33 +111,45 @@ async function runLlmBlock(prompt, ctx, options = {}) {
     return options.llmHandler(prompt, ctx);
   }
   if (options.strictLlm !== true && process.env.SLQ_LIGHT_MODE === '1') {
-    return `[Modo ligero activo] Nota registrada sin LLM pesado: ${prompt.slice(0, 140)}`;
+    return `[Modo ligero activo] No se consultó ningún modelo. Solicitud pendiente: ${prompt.slice(0, 140)}`;
   }
 
-  const model = options.ollamaModel || process.env.SLQ_OLLAMA_MODEL || 'llama3.2';
+  const model = options.ollamaModel || process.env.SLQ_OLLAMA_MODEL || 'qwen2.5:1.5b';
   const baseUrl = options.ollamaUrl || process.env.OLLAMA_HOST || 'http://127.0.0.1:11434';
 
   try {
-    const res = await fetch(`${baseUrl}/api/generate`, {
+    const timeoutMs = options.llmTimeoutMs ?? 30000;
+    if (!Number.isInteger(timeoutMs) || timeoutMs < 1) {
+      throw new TypeError('llmTimeoutMs debe ser un entero positivo.');
+    }
+    const ollamaBaseUrl = baseUrl.includes('://') ? baseUrl : `http://${baseUrl}`;
+    const endpoint = new URL('/api/generate', ollamaBaseUrl);
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, prompt, stream: false })
+      body: JSON.stringify({ model, prompt, stream: false }),
+      signal: AbortSignal.timeout(timeoutMs)
     });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
     const data = await res.json();
-    return (data.response || '').trim();
+    if (typeof data.response !== 'string' || !data.response.trim()) {
+      throw new Error('Ollama devolvió una respuesta vacía.');
+    }
+    return data.response.trim();
   } catch (err) {
     if (options.strictLlm === true) {
       throw new Error(`Error consultando Ollama (${err.message})`);
     }
-    return `[Respaldo local sin Ollama activo] Contexto resumido: ${prompt.slice(0, 160)}`;
+    return `[IA local no disponible: ${err.message}] No se generó una respuesta para: ${prompt.slice(0, 160)}`;
   }
 }
 
 async function runSlq(ast, options = {}) {
   const baseDir = options.filePath ? path.dirname(options.filePath) : process.cwd();
+  const includeStack = options.includeStack || [];
+  const currentFile = options.filePath ? path.resolve(options.filePath) : null;
   const memoryFile = options.memoryFile || path.join(process.cwd(), 'memory', 'lalo_recuerdos.json');
   const ctx = { ...(options.initialCtx || {}) };
   const store = loadMemoryStore(memoryFile);
@@ -107,9 +157,17 @@ async function runSlq(ast, options = {}) {
   for (const node of ast.nodes) {
     if (node.type === 'use') {
       const resolved = path.resolve(baseDir, node.targetPath);
+      if (includeStack.includes(resolved) || resolved === currentFile) {
+        throw new Error(`Ciclo de composición detectado en ${resolved}`);
+      }
       const { parseSlqFile } = require('./parser');
       const subAst = parseSlqFile(resolved, options);
-      const subResult = await runSlq(subAst, { ...options, filePath: resolved, memoryFile });
+      const subResult = await runSlq(subAst, {
+        ...options,
+        filePath: resolved,
+        memoryFile,
+        includeStack: [...includeStack, currentFile].filter(Boolean)
+      });
       ctx[node.alias] = subResult.ctx;
       ctx._ultimo = subResult.ctx;
       continue;
@@ -136,26 +194,35 @@ async function runSlq(ast, options = {}) {
     }
 
     if (node.type === 'block') {
+      warnBeforeRuntime(node, options);
       const renderedCode = interpolateTemplate(node.code, ctx);
       let result;
 
       switch (node.runtime) {
         case 'sh':
-          result = execSync(renderedCode, { encoding: 'utf8', shell: '/bin/bash' }).trim();
+          result = execSync(renderedCode, {
+            encoding: 'utf8',
+            shell: '/bin/bash',
+            ...getCommandOptions(options)
+          }).trim();
           break;
         case 'v8':
           result = await runV8Block(renderedCode, ctx);
           break;
         case 'py':
           result = runWithTempFile('.py', renderedCode, (filePath) =>
-            execFileSync('python3', [filePath], { encoding: 'utf8' })
+            execFileSync('python3', [filePath], {
+              encoding: 'utf8',
+              ...getCommandOptions(options)
+            })
           );
           break;
         case 'cpp':
           result = runWithTempFile('.cpp', renderedCode, (filePath, tmpDir) => {
             const binPath = path.join(tmpDir, 'modulo.bin');
-            execFileSync('g++', ['-O2', filePath, '-o', binPath]);
-            return execFileSync(binPath, [], { encoding: 'utf8' });
+            const commandOptions = getCommandOptions(options);
+            execFileSync('g++', ['-O2', filePath, '-o', binPath], commandOptions);
+            return execFileSync(binPath, [], { encoding: 'utf8', ...commandOptions });
           });
           break;
         case 'java':
@@ -164,8 +231,12 @@ async function runSlq(ast, options = {}) {
             const className = classMatch ? classMatch[1] : 'Main';
             const javaSrc = path.join(tmpDir, `${className}.java`);
             fs.renameSync(filePath, javaSrc);
-            execFileSync('javac', [javaSrc]);
-            return execFileSync('java', ['-cp', tmpDir, className], { encoding: 'utf8' });
+            const commandOptions = getCommandOptions(options);
+            execFileSync('javac', [javaSrc], commandOptions);
+            return execFileSync('java', ['-cp', tmpDir, className], {
+              encoding: 'utf8',
+              ...commandOptions
+            });
           });
           break;
         case 'llm':
@@ -178,7 +249,13 @@ async function runSlq(ast, options = {}) {
 
       ctx[node.outputVar] = result;
       ctx._ultimo = result;
+      continue;
     }
+
+    if (node.type === 'legacy_line') {
+      throw new Error(`Instrucción legacy no soportada en línea ${node.line}: ${node.trimmed}`);
+    }
+    throw new Error(`Nodo no soportado${node.line ? ` en línea ${node.line}` : ''}: ${node.type}`);
   }
 
   return { meta: ast.meta, ctx };

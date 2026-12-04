@@ -100,7 +100,7 @@ function suggestPiece(query, dirs) {
       return { pieza, score };
     })
     .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.score - a.score || a.pieza.nombreArchivo.localeCompare(b.pieza.nombreArchivo));
 
   const mejor = ranked[0] ? ranked[0].pieza : null;
   const respuestaLalo = mejor

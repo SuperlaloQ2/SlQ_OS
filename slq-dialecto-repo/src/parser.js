@@ -17,6 +17,7 @@ const REMEMBER_RE = /^recordar\s+"((?:\\.|[^"\\])*)"\s*<-\s*(.+)\s*$/;
 const RECALL_RE = /^evocar\s+"((?:\\.|[^"\\])*)"\s*->\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*$/;
 const INLINE_SH_RE = /^sh\s+(.+)$/;
 const INLINE_PY_RE = /^py\s+(.+)$/;
+const C_STYLE_RUNTIMES = new Set(['v8', 'cpp', 'java']);
 
 function unescapeStr(str) {
   return str.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
@@ -36,8 +37,73 @@ function dedentLines(lines) {
     .trimEnd();
 }
 
+function findBlockEnd(lines, startLine, runtime, filePath) {
+  let depth = 1;
+  let quote = null;
+  let escaped = false;
+  let blockComment = false;
+  const cStyleComments = C_STYLE_RUNTIMES.has(runtime);
+  const hashComments = runtime === 'sh' || runtime === 'py';
+
+  for (let lineIndex = startLine; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex];
+    let lineComment = false;
+
+    for (let column = 0; column < line.length; column += 1) {
+      const current = line[column];
+      const next = line[column + 1];
+
+      if (lineComment) break;
+      if (blockComment) {
+        if (current === '*' && next === '/') {
+          blockComment = false;
+          column += 1;
+        }
+        continue;
+      }
+      if (quote) {
+        if (escaped) escaped = false;
+        else if (current === '\\') escaped = true;
+        else if (current === quote) quote = null;
+        continue;
+      }
+      if (cStyleComments && current === '/' && next === '/') {
+        lineComment = true;
+        continue;
+      }
+      if (cStyleComments && current === '/' && next === '*') {
+        blockComment = true;
+        column += 1;
+        continue;
+      }
+      if (hashComments && current === '#' &&
+          (column === 0 || /\s/.test(line[column - 1]))) {
+        lineComment = true;
+        continue;
+      }
+      if (current === '"' || current === "'" || current === '`') {
+        quote = current;
+        continue;
+      }
+      if (current === '{') depth += 1;
+      else if (current === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          if (line.slice(column + 1).trim()) {
+            throw new Error(`Contenido inesperado después del bloque @${runtime} en línea ${lineIndex + 1}`);
+          }
+          return { lineIndex, column };
+        }
+      }
+    }
+
+  }
+
+  throw new Error(`Bloque @${runtime} sin llave de cierre '}' en ${filePath || 'script.slq'}`);
+}
+
 function parseSlq(source, options = {}) {
-  const legacyMode = options.legacyMode !== false;
+  const legacyMode = options.legacyMode === true;
   const normalizedSource = String(source).replace(/\u00a0/g, ' ');
   const lines = normalizedSource.split(/\r?\n/);
 
@@ -113,40 +179,20 @@ function parseSlq(source, options = {}) {
     if (blockMatch) {
       const runtime = blockMatch[1];
       const outputVar = blockMatch[2] || '_ultimo';
-      let depth = 1;
-      const bodyLines = [];
-      i += 1;
-
-      while (i < lines.length && depth > 0) {
-        const current = lines[i];
-        for (const ch of current) {
-          if (ch === '{') depth += 1;
-          else if (ch === '}') {
-            depth -= 1;
-            if (depth === 0) break;
-          }
-        }
-        if (depth > 0) {
-          bodyLines.push(current);
-          i += 1;
-        } else {
-          const closeIdx = current.lastIndexOf('}');
-          const beforeClose = current.slice(0, closeIdx);
-          if (beforeClose.trim()) bodyLines.push(beforeClose);
-        }
-      }
-
-      if (depth !== 0) {
-        throw new Error(`Bloque @${runtime} sin llave de cierre '}' en ${options.filePath || 'script.slq'}`);
-      }
+      const bodyStart = i + 1;
+      const end = findBlockEnd(lines, bodyStart, runtime, options.filePath);
+      const bodyLines = lines.slice(bodyStart, end.lineIndex);
+      const finalBodyLine = lines[end.lineIndex].slice(0, end.column);
+      if (finalBodyLine.trim()) bodyLines.push(finalBodyLine);
 
       nodes.push({
         type: 'block',
         runtime,
         outputVar,
-        code: dedentLines(bodyLines)
+        code: dedentLines(bodyLines),
+        line: i + 1
       });
-      i += 1;
+      i = end.lineIndex + 1;
       continue;
     }
 
@@ -157,7 +203,8 @@ function parseSlq(source, options = {}) {
         runtime: 'sh',
         outputVar: '_ultimo',
         code: inlineShMatch[1].trim(),
-        legacyInline: true
+        legacyInline: true,
+        line: i + 1
       });
       i += 1;
       continue;
@@ -170,7 +217,8 @@ function parseSlq(source, options = {}) {
         runtime: 'py',
         outputVar: '_ultimo',
         code: inlinePyMatch[1].trim(),
-        legacyInline: true
+        legacyInline: true,
+        line: i + 1
       });
       i += 1;
       continue;
